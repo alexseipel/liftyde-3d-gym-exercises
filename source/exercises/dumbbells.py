@@ -5,7 +5,7 @@ import math
 import numpy as np
 from mathutils import Matrix, Vector
 
-from scene import DOWN_FIRST, UP_FIRST, X, Y, Z, flow, frame3, lowest_of, positions, rad, soft, swing, update
+from scene import DOWN_FIRST, MAT, UP_FIRST, X, Y, Z, flow, frame3, lowest_of, positions, rad, soft, swing, update
 
 EXERCISES = {
     'incline': dict(id='dumbbell-incline-bench-press', name='Incline bench press', equipment='Dumbbells', working=['chest'], helping=['front delts', 'triceps'],
@@ -60,6 +60,66 @@ EXERCISES = {
         beats=UP_FIRST, az=68, el=8, at=(0, .12, 1.06), dist=11.0, lens=95),
     'carrydb': dict(id='dumbbell-farmers-walk', name="Farmer's walk", equipment='Dumbbells', working=['forearms', 'traps'], helping=['abs', 'obliques', 'glutes'],
         beats=[(1.2, 1), (0, 1), (1.2, 0), (0, 0)], az=52, el=7, at=(0, 0, .9), dist=10.6, lens=95, keys=49),
+    'splitsquat': dict(id='dumbbell-split-squat', name='Split squat', equipment='Dumbbells', working=['quads', 'glutes'], helping=['inner thighs'],
+        beats=DOWN_FIRST, az=66, el=8, at=(0, .3, .84), dist=8.8, lens=95),
+    'inclinerow': dict(id='dumbbell-chest-supported-row', name='Chest-supported row', equipment='Dumbbells', working=['upper back', 'lats'], helping=['biceps', 'rear delts'],
+        beats=UP_FIRST, az=122, el=14, at=(0, .02, .62), dist=9.0, lens=95),
+    'bentdbrow': dict(id='dumbbell-bent-over-row', name='Bent-over row', equipment='Dumbbells', working=['lats', 'upper back'], helping=['biceps', 'rear delts'],
+        beats=UP_FIRST, az=126, el=16, at=(0, -.12, .8), dist=8.8, lens=95),
+    'onelateral': dict(id='dumbbell-single-arm-lateral-raise', name='Single-arm lateral raise', equipment='Dumbbell', working=['side delts'], helping=[],
+        beats=UP_FIRST, az=24, el=7, at=(-.02, -.05, .96), dist=9.0, lens=95),
+    'seatedlateral': dict(id='dumbbell-seated-lateral-raise', name='Seated lateral raise', equipment='Dumbbells', working=['side delts'], helping=[],
+        beats=UP_FIRST, az=30, el=11, at=(0, .06, .72), dist=8.4, lens=95),
+    'inclinefly': dict(id='dumbbell-incline-fly', name='Incline fly', equipment='Dumbbells', working=['chest'], helping=['front delts'],
+        beats=DOWN_FIRST, az=40, el=16, at=(0, .06, .74), dist=9.4, lens=90),
+    'floorpress': dict(id='dumbbell-floor-press', name='Floor press', equipment='Dumbbells', working=['chest'], helping=['front delts', 'triceps'],
+        beats=DOWN_FIRST, az=50, el=20, at=(0, .06, .3), dist=8.6, lens=94),
+    'onelegrdl': dict(id='dumbbell-single-leg-romanian-deadlift', name='Single-leg Romanian deadlift', equipment='Dumbbell', working=['glutes', 'hamstrings'], helping=['lower back'],
+        beats=DOWN_FIRST, az=108, el=10, at=(0, .1, .84), dist=9.6, lens=95),
+    'dbcalf': dict(id='dumbbell-standing-calf-raise', name='Standing calf raise', equipment='Dumbbells', working=['calves'], helping=[],
+        beats=UP_FIRST, az=126, el=9, at=(0, .02, 1.0), dist=9.3, lens=95),
+    'dbskull': dict(id='dumbbell-skullcrusher', name='Skullcrusher', equipment='Dumbbells', working=['triceps'], helping=[],
+        beats=UP_FIRST, az=62, el=14, at=(0, .16, .62), dist=9.0, lens=95),
+    'dbpreacher': dict(id='dumbbell-preacher-curl', name='Preacher curl', equipment='Dumbbell', working=['biceps'], helping=['forearms'],
+        beats=UP_FIRST, az=52, el=13, at=(0, -.14, .74), dist=8.8, lens=92),
+    'dbdecline': dict(id='dumbbell-decline-bench-press', name='Decline bench press', equipment='Dumbbells', working=['chest'], helping=['front delts', 'triceps'],
+        beats=DOWN_FIRST, az=40, el=26, at=(0, .06, .6), dist=9.0, lens=92),
+    'dbdeadlift': dict(id='dumbbell-deadlift', name='Deadlift', equipment='Dumbbells', working=['glutes', 'hamstrings'], helping=['lower back', 'quads', 'traps', 'forearms'],
+        beats=UP_FIRST, az=112, el=10, at=(0, .02, .9), dist=9.8, lens=95),
+    'spidercurl': dict(id='dumbbell-spider-curl', name='Spider curl', equipment='Dumbbells', working=['biceps'], helping=['forearms'],
+        beats=UP_FIRST, az=58, el=9, at=(0, .02, .62), dist=9.2, lens=90),
+    'dbsquat': dict(id='dumbbell-squat', name='Squat', equipment='Dumbbells', working=['quads', 'glutes'], helping=['inner thighs', 'hamstrings'],
+        beats=DOWN_FIRST, az=52, el=8, at=(0, -.02, .88), dist=9.8, lens=90),
+    'squeezepress': dict(id='dumbbell-squeeze-press', name='Squeeze press', equipment='Dumbbells', working=['chest'], helping=['triceps', 'front delts'],
+        beats=DOWN_FIRST, az=44, el=17, at=(0, .1, .68), dist=9.0, lens=92),
+    'yraise': dict(id='dumbbell-y-raise', name='Y raise', equipment='Dumbbells', working=['side delts', 'traps'], helping=['rear delts'],
+        beats=UP_FIRST, az=112, el=17, at=(0, -.14, .7), dist=9.4, lens=90),
+    'dbuprightrow': dict(id='dumbbell-upright-row', name='Upright row', equipment='Dumbbells', working=['side delts', 'traps'], helping=['front delts', 'biceps'],
+        beats=UP_FIRST, az=26, el=8, at=(0, 0, .92), dist=9.2, lens=90),
+    'crosshammer': dict(id='dumbbell-cross-body-hammer-curl', name='Cross-body hammer curl', equipment='Dumbbells', working=['biceps', 'forearms'], helping=[],
+        beats=UP_FIRST, az=30, el=7, at=(0, -.05, .92), dist=9.2, lens=92),
+    'zottman': dict(id='dumbbell-zottman-curl', name='Zottman curl', equipment='Dumbbells', working=['biceps', 'forearms'], helping=[],
+        beats=[(1.3, 1), (.7, 1), (2.2, 0), (.8, 0)], az=34, el=7, at=(0, -.05, .92), dist=9.2, lens=92, keys=25),
+    'dbreversecurl': dict(id='dumbbell-reverse-curl', name='Reverse curl', equipment='Dumbbells', working=['biceps', 'forearms'], helping=[],
+        beats=UP_FIRST, az=38, el=7, at=(0, -.05, .92), dist=9.2, lens=92),
+    'dbwrist': dict(id='dumbbell-wrist-curl', name='Wrist curl', equipment='Dumbbell', working=['forearms'], helping=[],
+        beats=UP_FIRST, az=60, el=17, at=(0, -.1, .6), dist=8.4, lens=90),
+    'reversewrist': dict(id='dumbbell-reverse-wrist-curl', name='Reverse wrist curl', equipment='Dumbbell', working=['forearms'], helping=[],
+        beats=UP_FIRST, az=60, el=17, at=(0, -.1, .6), dist=8.4, lens=90),
+    'renegade': dict(id='dumbbell-renegade-row', name='Renegade row', equipment='Dumbbells', working=['lats', 'upper back'], helping=['biceps', 'rear delts', 'abs'],
+        beats=UP_FIRST, az=116, el=17, at=(0, -.7, .34), dist=9.4, lens=92),
+    'onecalf': dict(id='dumbbell-single-leg-calf-raise', name='Single-leg calf raise', equipment='Dumbbell', working=['calves'], helping=[],
+        beats=UP_FIRST, az=136, el=8, at=(0, -.1, 1.0), dist=10.8, lens=92),
+    'dbthrust': dict(id='dumbbell-hip-thrust', name='Hip thrust', equipment='Dumbbell', working=['glutes'], helping=['hamstrings', 'quads'],
+        beats=UP_FIRST, az=60, el=12, at=(0, -.1, .42), dist=8.6, lens=95),
+    'curtsy': dict(id='dumbbell-curtsy-lunge', name='Curtsy lunge', equipment='Dumbbells', working=['quads', 'glutes'], helping=['outer hips', 'inner thighs'],
+        beats=DOWN_FIRST, az=34, el=8, at=(0, .16, .88), dist=10.6, lens=95),
+    'laterallunge': dict(id='dumbbell-lateral-lunge', name='Lateral lunge', equipment='Dumbbells', working=['quads', 'glutes'], helping=['inner thighs'],
+        beats=DOWN_FIRST, az=16, el=8, at=(.32, 0, .87), dist=10.8, lens=95),
+    'sidebend': dict(id='dumbbell-side-bend', name='Side bend', equipment='Dumbbell', working=['obliques'], helping=['abs'],
+        beats=DOWN_FIRST, az=-20, el=7, at=(.02, 0, .92), dist=10.4, lens=95),
+    'carrysuit': dict(id='dumbbell-suitcase-carry', name='Suitcase carry', equipment='Dumbbell', working=['obliques', 'abs'], helping=['forearms', 'traps', 'glutes'],
+        beats=[(1.2, 1), (0, 1), (1.2, 0), (0, 0)], az=30, el=7, at=(0, 0, .9), dist=10.6, lens=95, keys=49),
 }
 
 
@@ -238,13 +298,17 @@ class Dumbbells:
         for s, sx in (('l', 1), ('r', -1)):
             self.arm(s, Vector((sx * .20, .04, -1)), Vector((sx * .12, -.06, -1)), -Y)
 
-    def _split_body(self, p, shin=(-3, 12)):
+    def _split_body(self, p, shin=(-3, 12), line=None):
+        """line: where a bar on the back goes straight up and down, the trunk leans as far as that takes."""
         self.reset()
         b = self.rig.data.bones
         shin, thigh = rad(shin[0] + (shin[1] - shin[0]) * p), rad(14 + 71 * p)
         y = -b['calf_l'].length * math.sin(shin) + b['thigh_l'].length * math.sin(thigh)
         z = b['foot_l'].head_local.z + b['calf_l'].length * math.cos(shin) + b['thigh_l'].length * math.cos(thigh)
         lean = 8 + 8 * p
+        if line is not None:
+            v = self.bar_rest - self.hip0
+            lean = math.degrees(math.acos((line - y) / math.hypot(v.y, v.z)) - math.atan2(v.z, v.y))
         self.trunk((0, y, z), lean)
         self.turn('neck_01', X, -.3 * lean)
         self.turn('head', X, -.3 * lean)
@@ -814,3 +878,592 @@ class Dumbbells:
         self.shrug(back=5, lean=2)
         for s, sx in (('l', 1), ('r', -1)):
             self.arm(s, Vector((sx * .25, .02, -1)), Vector((sx * .15, -.04, -1)), -Y)
+
+    # --- used by several of the following --------------------------------------------------------------
+
+    def build_dbwrist(self):
+        self.dumbbell('l', .62)
+        self._build_wrist()
+
+    def _one_wrist(self, palm_up, deg):
+        self._wrist_body(self.wrist_lean)
+        at = self._wrist_hand('l', palm_up, deg)
+        self.moving['bell_l'].matrix_world = Matrix.Translation(at)
+        self._hand_on_thigh('r', .330, (.0239, -.0011, -.0102, -18.8, 8.1, -17.9, .91))
+
+    PRONE = 40                      # degrees the bench stands up from level
+
+    def _prone_body(self, p):
+        self.reset()
+        lean = 90 - self.PRONE
+        self.trunk(self.prone_hip, lean)
+        self.turn('neck_01', X, -6)
+        self.turn('head', X, -9)
+        self.shrug(back=-8 + 26 * soft(p), lean=lean)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.leg(s, self.prone_foot + X * sx * .200, Vector((sx * .25, -1, -.2)), self.PRONE_TIP, 6)
+
+    PRONE_TIP = 34
+
+    def _prone_bench(self):
+        """A sloping bench for the chest. Finds where the hips and feet are."""
+        self._shoe_side()
+        g, b = rad(self.PRONE), self.rig.data.bones
+        u, n = Vector((0, -math.cos(g), math.sin(g))), Vector((0, math.sin(g), math.cos(g)))          # up along the pad, and out of it
+        self.prone_hip = Vector((0, 0, 1))
+        self.prone_foot = Vector((0, .5, .1))
+        self._prone_body(0)
+        co = self.torso() - np.array(self.prone_hip)
+        up = co @ np.array(u)
+        on = (abs(co[:, 0]) < .13) & (up > .16) & (up < .52)
+        deep = float((co[on] @ np.array(n)).min()) + .005           # the chest presses into the pad a little
+        long, thick, seat = .84, .075, .450
+        lo = .52 - long                                             # the pad ends below the collarbones
+        # Its lower end is at the height of the seat; from there follows how high the hips are.
+        self.prone_hip.z = seat - (u * lo + n * deep).z
+        foot = self._on_toes(self.PRONE_TIP)
+        reach = (b['thigh_l'].length + b['calf_l'].length) * .985
+        self.prone_foot = Vector((0, math.sqrt(reach ** 2 - (self.prone_hip.z - foot.z) ** 2 - .10 ** 2), foot.z))
+        at = lambda along, off: self.prone_hip + u * along + n * (deep - off)
+        self.box('Bench pad', (.29, long, thick), at(lo + long / 2, thick / 2), 'pad', -self.PRONE, bevel=.026)
+        a, c = at(lo + .06, thick + .03), at(lo + long - .10, thick + .03)
+        self.box('Back rail', (.06, .70, .05), (a + c) / 2, 'frame', -self.PRONE, bevel=.008)
+        end = at(lo, 0)
+        self.box('Seat', (.29, .30, thick), (0, end.y + .165, seat - .045), 'pad', bevel=.026)
+        self.box('Rail', (.07, end.y - c.y + .30, .06), (0, (end.y + c.y) / 2 + .10, .075), 'frame', bevel=.01)
+        self.box('Foot front', (.58, .07, .05), (0, c.y - .02, .025), 'frame', bevel=.01)
+        self.box('Foot rear', (.40, .07, .05), (0, end.y + .22, .025), 'frame', bevel=.01)
+        self.rod('Post', (0, end.y + .14, .08), (0, end.y + .12, seat - .08), .032, 'frame', bevel=.004)
+        self.rod('Strut', (0, c.y + .02, .09), c - u * .06, .026, 'steel', bevel=.003)
+
+    # --- split squat -----------------------------------------------------------------------------------
+
+    def build_splitsquat(self):
+        self.build_lunge()
+
+    def pose_splitsquat(self, p):
+        self.reset()
+        front, back, y, z, tip = self._split_stance(p)
+        self._staggered(front, back, y, z, 5 + 5 * p, tip)
+        self._bells_down()
+
+    # --- chest-supported row ---------------------------------------------------------------------------
+
+    def build_inclinerow(self):
+        for s in 'lr':
+            self.dumbbell(s, .95)
+        self._prone_bench()
+
+    def pose_inclinerow(self, p):
+        self._prone_body(p)
+        for s, sx in (('l', 1), ('r', -1)):
+            d = self.bend(s, (sx * .06, 0, -1), (sx * .42, .90, .06), p)       # toward the hips, elbows not far from the ribs
+            self.arm(s, d, Vector((sx * (.03 - .02 * p), -.02 - .04 * p, -1)), Vector((-sx * .30, -1, 0)))
+
+    # --- bent-over row ---------------------------------------------------------------------------------
+
+    def build_bentdbrow(self):
+        for s in 'lr':
+            self.dumbbell(s, 1.0)
+        self.ROW_LEAN = 54
+
+    def pose_bentdbrow(self, p):
+        self._row_body(p)
+        for s, sx in (('l', 1), ('r', -1)):
+            d = self.bend(s, (sx * .10, .02, -1), (sx * .40, .92, -.06), p)
+            self.arm(s, d, Vector((sx * (.05 - .02 * p), -.04 - .10 * p, -1)), Vector((-sx * .20, -1, 0)))
+
+    # --- single-arm lateral raise ----------------------------------------------------------------------
+
+    def build_onelateral(self):
+        self.dumbbell('l', .80)
+        x, y = -.500, -.150
+        self.stay = Vector((x, y, 1.12))                            # the other hand holds a stand
+        self.box('Post foot', (.13, .74, .05), (x, y + .12, .025), 'frame', bevel=.01)
+        self.rod('Post', (x, y, .04), (x, y, 1.56), .0205, 'frame')
+        self.rod('Post cap', (x, y, 1.552), (x, y, 1.575), .024, 'accent', bevel=.004)
+        self.box('Rear post', (.06, .06, 1.50), (x, y + .44, .75), 'frame', bevel=.008)
+        self.box('Tie', (.045, .44, .045), (x, y + .22, 1.46), 'frame', bevel=.008)
+
+    def pose_onelateral(self, p):
+        self._raise_one(p)
+        a, plane, bend = rad(11 + 77 * p), rad(18), rad(14)
+        d = Vector((math.sin(a) * math.cos(plane), -math.sin(a) * math.sin(plane), -math.cos(a)))
+        fwd = (-Y + d * d.y).normalized()
+        self.arm('l', d, d * math.cos(bend) + fwd * math.sin(bend), -Y)
+
+    # --- seated lateral raise --------------------------------------------------------------------------
+
+    def build_seatedlateral(self):
+        for s in 'lr':
+            self.dumbbell(s, .74)
+        self._bench_end()
+
+    def pose_seatedlateral(self, p):
+        self._on_bench(3)
+        self.shrug(up=17 * soft(p * 1.1 - .1))
+        a, plane, bend = rad(14 + 74 * p), rad(16 - 14 * (1 - p) ** 2), rad(14)
+        for s, sx in (('l', 1), ('r', -1)):
+            d = Vector((sx * math.sin(a) * math.cos(plane), -math.sin(a) * math.sin(plane), -math.cos(a)))
+            fwd = (-Y + d * d.y).normalized()
+            self.arm(s, d, d * math.cos(bend) + fwd * math.sin(bend), -Y)
+
+    # --- incline fly -----------------------------------------------------------------------------------
+
+    def build_inclinefly(self):
+        self.BENCH = 28
+        for s in 'lr':
+            self.dumbbell(s, .90)
+        self._incline_bench()
+
+    def pose_inclinefly(self, p):
+        self._incline_press_body()
+        a, bend = rad(7 + 82 * p), rad(20)                          # the elbow keeps its slight bend all the way
+        for s, sx in (('l', 1), ('r', -1)):
+            d = Vector((sx * math.sin(a), -.06 - .10 * p, math.cos(a))).normalized()
+            shut = Vector((-sx * math.cos(a), 0, math.sin(a)))
+            self.arm(s, d, d * math.cos(bend) + shut * math.sin(bend), Vector((0, 1, .30)))
+
+    # --- floor press -----------------------------------------------------------------------------------
+
+    def build_floorpress(self):
+        for s in 'lr':
+            self.dumbbell(s)
+        self._lie_down()
+        self.exercise_mat(-.82, 1.02)
+
+    def pose_floorpress(self, p):
+        self._floor_body(self.flat, (0, 0, 0), self.nod)
+        self._feet_flat(.150, -.47)
+        self.shrug(back=8, lean=-90)
+        long = self.rig.data.bones['upperarm_l'].length
+        for s, sx in (('l', 1), ('r', -1)):
+            drop = min((self.head(f'upperarm_{s}').z - MAT - .046) / long, .9)          # the upper arm comes to rest on the floor
+            out = Vector((sx * .78, -.62, 0)).normalized() * math.sqrt(1 - drop * drop)
+            d = self.bend(s, (sx * .10, -.06, 1), (out.x, out.y, -drop), p)
+            turn = rad(8 + 22 * p)
+            self.arm(s, d, Vector((-sx * .04, .02, 1)), Vector((-sx * math.cos(turn), math.sin(turn), 0)))
+
+    # --- single-leg romanian deadlift ------------------------------------------------------------------
+
+    def build_onelegrdl(self):
+        self.dumbbell('r', .95)
+
+    def pose_onelegrdl(self, p):
+        """On the left leg, the weight in the right hand. The free leg stays in line with the trunk, the hips stay level."""
+        self.reset()
+        b = self.rig.data.bones
+        lean, z0 = 4 + 74 * p, b['foot_l'].head_local.z
+        a, c = b['calf_l'].length, b['thigh_l'].length
+        shin, thigh = rad(3 + 1 * p), rad(5 + 17 * p)
+        x = .050
+        y, z = -a * math.sin(shin) + c * math.sin(thigh), a * math.cos(shin) + c * math.cos(thigh)
+        hip = Vector((0, y, z0 + min(z, math.sqrt(((a + c) * .9965) ** 2 - y * y - (b['thigh_l'].head_local.x - x) ** 2))))
+        self.trunk(hip, lean)
+        self.turn('neck_01', X, -.10 * lean)
+        self.turn('head', X, -.14 * lean)
+        self.shrug(back=3, lean=lean)
+        self.leg('l', Vector((x, 0, z0)), Vector((.03, -1, 0)), 0, 4)
+        back = 9 + 66 * p
+        long = (a + c) * (.955 + .035 * soft(p * 2))
+        way = Matrix.Rotation(rad(back), 3, 'X') @ -Z
+        self.leg('r', self.head('thigh_r') + way * long + X * .012, Matrix.Rotation(rad(back), 3, 'X') @ -Y, back + 10 * p, 3)
+        sh, r = self.head('upperarm_r'), self.reach('r', .990)
+        at = Vector((-.150 + .070 * soft(p * 1.3), -.185, 0))       # close to the standing leg, straight down
+        at.z = sh.z - math.sqrt(r * r - (at - sh).xy.length_squared)
+        self.hold('r', at, X, -Z, Vector((-.5, 1, .1)), 1.0)
+        self.moving['bell_r'].matrix_world = Matrix.Translation(at)
+        self.arm('l', Vector((.16 + .34 * p, .02 + .10 * p, -1)), Vector((.10 + .30 * p, -.10 + .10 * p, -1)), Vector((-.35, -1, 0)), False)
+        self.fingers('l', self.loose)
+
+    # --- standing calf raise ---------------------------------------------------------------------------
+
+    def build_dbcalf(self):
+        self.STEP = .10
+        for s in 'lr':
+            self.dumbbell(s, 1.0)
+        self.box('Step', (.58, .30, .040), (0, -.112, self.STEP - .020), 'rubber', bevel=.010)
+        self.box('Step box', (.52, .24, self.STEP - .038), (0, -.118, (self.STEP - .038) / 2), 'frame', bevel=.008)
+
+    def pose_dbcalf(self, p):
+        self._calf_body(-15 + 54 * p, .005)                   # over the balls of the feet
+        for s, sx in (('l', 1), ('r', -1)):
+            self.arm(s, Vector((sx * .19, .02, -1)), Vector((sx * .13, -.06, -1)), -Y)
+
+    # --- skullcrusher ----------------------------------------------------------------------------------
+
+    def build_dbskull(self):
+        self.BENCH, self.seat = 0, .550
+        for s in 'lr':
+            self.dumbbell(s, .72)
+        self._bench_body()
+        co = self.torso()
+        self.pad_top = float(co[(abs(co[:, 0]) < .13) & (co[:, 1] > -.10), 2].min()) + .006
+        self.flat_bench(0, -.20, self.head('head').y + .24, self.pad_top)
+
+    def pose_dbskull(self, p):
+        """Palms face each other, the dumbbells come down beside the head."""
+        self._bench_body()
+        tilt = 5 + 13 * p
+        bent = tilt + 7 + 106 * p
+        lie = lambda a: Vector((0, math.sin(rad(a)), math.cos(rad(a))))
+        for s, sx in (('l', 1), ('r', -1)):
+            self.arm_to(s, .195, lie(tilt) + X * sx * .03, lie(bent), Vector((0, math.cos(rad(bent)), -math.sin(rad(bent)))), True)
+
+    # --- preacher curl ---------------------------------------------------------------------------------
+
+    def build_dbpreacher(self):
+        self.dumbbell('l', .80)
+        self._preacher_bench()
+
+    def pose_dbpreacher(self, p):
+        self._preacher_body()
+        g = rad(self.PREACH)
+        d, n = Vector((0, -math.cos(g), -math.sin(g))), Vector((0, -math.sin(g), math.cos(g)))
+        q = -g + rad(11 + 119 * p)
+        self.arm_to('l', .200, d + X * .03, Vector((0, -math.cos(q), math.sin(q))), X, True)
+        self.cup('r', self.preach_top + d * .150 + X * -.215 + n * .004, -n, d + X * .25, Vector((-1, .35, -.10)), self.loose)      # the other hand rests on the pad
+
+    # --- decline bench press ---------------------------------------------------------------------------
+
+    def build_dbdecline(self):
+        self.BENCH = -self.DECLINE
+        for s in 'lr':
+            self.dumbbell(s)
+        self._decline_bench()
+
+    def pose_dbdecline(self, p):
+        self._decline_body()
+        for s, sx in (('l', 1), ('r', -1)):
+            d = self.bend(s, (sx * .10, -.10, 1), (sx * .74, -.56, -.36), p)
+            turn = rad(8 + 24 * p)
+            self.arm(s, d, Vector((-sx * (.04 + .04 * p), -.02, 1)), Vector((-sx * math.cos(turn), math.sin(turn), 0)))
+
+    # --- deadlift --------------------------------------------------------------------------------------
+
+    def build_dbdeadlift(self):
+        for s in 'lr':
+            self.dumbbell(s, 1.20)
+        self.TRAP = [(98, 77, 21), (76, 71, 17), (53, 56, 12), (33, 35, 8), (15, 15, 5), (5, 4, 4)]
+        self.TRAP_GRIP, self.TRAP_HIGH, self.TRAP_DISC = .320, 0, .190      # beside the shins, half way up
+        self._trap_way()
+
+    def pose_dbdeadlift(self, p):
+        at = self._beside(*self.trap(p))
+        for s, sx in (('l', 1), ('r', -1)):
+            hand = at + X * sx * self.TRAP_GRIP
+            self.hold(s, hand, -Y, -Z, Vector((sx * .6, 1, .1)), 1.0)
+            m = Matrix.Rotation(rad(-90), 4, 'Z')
+            m.translation = hand
+            self.moving['bell_' + s].matrix_world = m
+
+    # --- spider curl -----------------------------------------------------------------------------------
+
+    def build_spidercurl(self):
+        self.PRONE = 47
+        for s in 'lr':
+            self.dumbbell(s, .64)
+        self._prone_bench()
+
+    def pose_spidercurl(self, p):
+        self._prone_body(.25)
+        flex = rad(9 + 116 * p)
+        for s, sx in (('l', 1), ('r', -1)):                         # the upper arms hang straight down
+            self.arm(s, Vector((sx * .06, -.03, -1)), Vector((sx * (.10 - .06 * p), -math.sin(flex), -math.cos(flex))), X * sx)
+
+    # --- squat -----------------------------------------------------------------------------------------
+
+    def build_dbsquat(self):
+        for s in 'lr':
+            self.dumbbell(s, .95)
+        self.SQUAT_BENT, self.UPRIGHT, self.STANCE, self.TOE = (30, 87), (2, 2), .150, 14
+        sh = self.rig.data.bones['upperarm_l'].head_local
+        self.bar_rest, self.balance = Vector((0, sh.y, sh.z)), Vector((0, -.035, 1.33))      # trunk and dumbbells together stay over the feet
+
+    def pose_dbsquat(self, p):
+        self._squat_body(p)
+        self.shrug(back=5, lean=self.lean)
+        for s, sx in (('l', 1), ('r', -1)):                         # long arms, the dumbbells hang beside the legs
+            self.arm(s, Vector((sx * (.25 + .13 * p), .02, -1)), Vector((sx * (.17 + .05 * p), -.06, -1)), -Y)
+
+    # --- squeeze press ---------------------------------------------------------------------------------
+
+    def build_squeezepress(self):
+        self.build_dbbench()
+        self._bench_body()
+        co, sh = self.torso(), self.head('upperarm_l')
+        y = sh.y - .115
+        chest = float(co[(abs(co[:, 0]) < .14) & (abs(co[:, 1] - y) < .12) & (co[:, 2] > sh.z - .1), 2].max())
+        self.squeeze = Vector((.0730, y, chest + .080)), Vector((.0730, sh.y - .02, sh.z + math.sqrt(self.reach('l', .985) ** 2 - (sh.x - .0730) ** 2)))
+
+    def pose_squeezepress(self, p):
+        self._bench_body()
+        self.shrug(back=4, lean=-90)
+        at = self.squeeze[1].lerp(self.squeeze[0], p)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, Vector((sx * at.x, at.y, at.z)), Y, Vector((-sx * .10, 0, 1)), Vector((sx * .72, -.70, -.35)), .5)
+            m = Matrix.Rotation(rad(90), 4, 'Z')
+            m.translation = Vector((sx * at.x, at.y, at.z))
+            self.moving['bell_' + s].matrix_world = m
+
+    # --- y raise ---------------------------------------------------------------------------------------
+
+    def build_yraise(self):
+        for s in 'lr':
+            self.dumbbell(s, .62)
+        self._prone_bench()
+
+    def pose_yraise(self, p):
+        self._prone_body(0)
+        lean = rad(50)
+        self.shrug(up=22 * soft(p), lean=50)
+        body = Vector((0, -math.sin(lean), math.cos(lean)))         # toward the head
+        for s, sx in (('l', 1), ('r', -1)):
+            d = swing((sx * .06, -.10, -1), (sx * .56, body.y, body.z + .04), p)
+            e = swing((sx * .02, -.18, -1), (sx * .50, body.y, body.z + .06), p)
+            self.arm(s, d, e, e.cross(X) + Vector((-sx * .25, 0, 0)))
+
+    # --- upright row -----------------------------------------------------------------------------------
+
+    def build_dbuprightrow(self):
+        self.UPRIGHT_GRIP = .150
+        self._upright_path()
+        for s in 'lr':
+            self.dumbbell(s, .80)
+
+    def pose_dbuprightrow(self, p):
+        self._upright_body(p)
+        z = self.upright_z[0] + (self.upright_z[1] - self.upright_z[0]) * p
+        for s, sx in (('l', 1), ('r', -1)):
+            at = Vector((sx * (.160 + .085 * p), self.upright_y - .060, z - .012))
+            tip = rad(12 * (1 - p))
+            axis = Vector((-sx * math.cos(tip), -math.sin(tip), 0))
+            self.hold(s, at, axis, -Z, Vector((sx * 1, .45 - .25 * p, .10 + .35 * p)), .9)
+            m = Matrix.Rotation(math.atan2(axis.y, axis.x), 4, 'Z')
+            m.translation = at
+            self.moving['bell_' + s].matrix_world = m
+
+    # --- cross-body hammer curl ------------------------------------------------------------------------
+
+    def build_crosshammer(self):
+        self.build_curl()
+
+    def pose_crosshammer(self, p):
+        self._stand(1)
+        self.shrug(back=4)
+        q, turn = rad(30 + 94 * p), rad(-12 + 60 * soft((p - .12) / .75))  # the forearm swings in front of the body on the way up
+        ahead = Vector((-math.sin(turn), -math.cos(turn), 0))
+        self.arm('l', Vector((.20 - .04 * p, -.16 - .34 * soft(p * 1.4), -1)), ahead * math.sin(q) - Z * math.cos(q), ahead * math.cos(q) + Z * math.sin(q))
+        q = rad(12)                                                 # the other arm waits
+        self.arm('r', Vector((-.20, -.06, -1)), Vector((-.21, -math.sin(q), -math.cos(q))), Vector((0, -math.cos(q), math.sin(q))))
+
+    # --- zottman curl ----------------------------------------------------------------------------------
+
+    def build_zottman(self):
+        self.build_curl()
+
+    def pose_zottman(self, w):
+        """Up with the palms up, down with the palms down: w goes round once in even time."""
+        up = soft((w - .02) / .25) if w < .35 else 1 - soft((w - .42) / .42)
+        over = soft((w - .22) / .22) if w < .6 else 1 - soft((w - .80) / .20)
+        self._stand(1)
+        self.shrug(back=5)
+        q = rad(25 + 107 * up)
+        thumb = Vector((0, -math.cos(q), math.sin(q)))
+        for s, sx in (('l', 1), ('r', -1)):
+            e = Vector((sx * (.22 - .12 * up), -math.sin(q), -math.cos(q)))
+            self.arm(s, Vector((sx * .17, -.16, -1)), e, X * sx * math.cos(math.pi * over) + thumb * math.sin(math.pi * over))
+
+    # --- reverse curl ----------------------------------------------------------------------------------
+
+    def build_dbreversecurl(self):
+        self.build_curl()
+
+    def pose_dbreversecurl(self, p):
+        self._stand(-1)
+        self.shrug(back=5)
+        q = rad(32 + 86 * p)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.arm_to(s, .245, Vector((sx * .13, -.21, -1)), Vector((0, -math.sin(q), -math.cos(q))), X * -sx, True)
+
+    # --- wrist curl ------------------------------------------------------------------------------------
+
+    def pose_dbwrist(self, p):
+        self._one_wrist(True, -48 + 88 * p)
+
+    # --- reverse wrist curl ----------------------------------------------------------------------------
+
+    def build_reversewrist(self):
+        self.build_dbwrist()
+
+    def pose_reversewrist(self, p):
+        self._one_wrist(False, -48 + 84 * p)
+
+    # --- renegade row ----------------------------------------------------------------------------------
+
+    def build_renegade(self):
+        self.build_pushup()
+        for s in 'lr':
+            self.dumbbell(s, .92)
+        self.bell_z = .010 + .072 * .92
+        lo, hi = 60.0, 95.0
+        for _ in range(16):
+            mid = (lo + hi) / 2
+            self._renegade_body(mid, 0)
+            far = self.head('upperarm_r').z - self.bell_z
+            lo, hi = (mid, hi) if far > self.reach('r', .990) else (lo, mid)
+        self.lean_up = lo
+        self.bell_y = self.head('upperarm_r').y - .010
+
+    def _renegade_body(self, lean, p):
+        self._plank(lean)
+        for s, sx in (('l', 1), ('r', -1)):                         # feet wide, so that the hips stay level
+            self.leg(s, self.ankle + X * sx * .235, Vector((sx * .10, -.2, -1)), self.TIPTOE)
+        self.shrug(back=-5, lean=lean)
+        self.turn('clavicle_l', Matrix.Rotation(rad(lean), 3, 'X') @ Z, 22 * soft(p))
+
+    def pose_renegade(self, p):
+        self._renegade_body(self.lean_up, p)
+        up = Matrix.Rotation(rad(90), 4, 'Z')
+        for s, sx in (('l', 1), ('r', -1)):
+            at = Vector((sx * .215, self.bell_y, self.bell_z))
+            if s == 'l':
+                sh = self.head('upperarm_l')
+                low = (at + Z * .07 - sh).normalized()
+                d = self.bend(s, low, (.30, .95, .16), p)
+                self.arm(s, d, Vector((low.x + .06 * p, low.y - .10 * p, low.z)), -Y)
+                continue
+            self.hold(s, at, -Y, -Z, Vector((sx * .5, 1, 0)), .9)
+            m = up.copy()
+            m.translation = at
+            self.moving['bell_' + s].matrix_world = m
+
+    # --- single-leg calf raise -------------------------------------------------------------------------
+
+    def build_onecalf(self):
+        self.build_bodycalf()
+        self.dumbbell('l', .86)
+
+    def pose_onecalf(self, p):
+        """On the left foot. The other one hangs behind it."""
+        tip = -15 + 54 * p
+        self.reset()
+        b = self.rig.data.bones
+        ankle = Vector((.030, 0, self.STEP)) + self.over_ball(tip)
+        reach, y = (b['thigh_l'].length + b['calf_l'].length) * .9975, .085
+        hip = Vector((-.010, y, 0))
+        hip.z = ankle.z + math.sqrt(reach ** 2 - (y - ankle.y) ** 2 - (hip.x + b['thigh_l'].head_local.x - ankle.x) ** 2)
+        self.trunk(hip, 2)
+        self.leg('l', ankle, Vector((.05, -1, 0)), tip, 4)
+        self.bend_toes('l', -tip)
+        self.leg('r', hip + Vector((-.085, .250, -.690)), Vector((-.10, -1, 0)), 46, 2)
+        self.shrug(up=2)
+        self.arm('l', Vector((.20, .02, -1)), Vector((.13, -.06, -1)), -Y)
+        self.hold('r', Vector((-self.rail.x, *self.rail.yz)), X, Vector((0, -1, .1)), Vector((-.45, .30, -1)), .85)
+
+    # --- hip thrust ------------------------------------------------------------------------------------
+
+    def build_dbthrust(self):
+        self.dumbbell('l', 1.12)
+        self._thrust_bench()
+
+    def pose_dbthrust(self, p):
+        """One dumbbell lies across the hips, a hand on each end keeps it there."""
+        self._thrust_body(p)
+        r = .072 * 1.12
+        at = self._on_hips(r)
+        self.moving['bell_l'].matrix_world = Matrix.Translation(at)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.cup(s, at + Vector((sx * (.076 + .082 * 1.12 + .018), .004, .012)), X * -sx, Vector((0, -1, -.10)), Vector((sx * 1, .35, -.30)), self.loose)
+
+    # --- curtsy lunge ----------------------------------------------------------------------------------
+
+    def build_curtsy(self):
+        self.build_lunge()
+
+    def pose_curtsy(self, p):
+        """The right foot steps back and across behind the left one, the hips stay square."""
+        self.reset()
+        b = self.rig.data.bones
+        a, c, z0 = b['calf_l'].length, b['thigh_l'].length, b['foot_l'].head_local.z
+        go, sink = soft(p / .52), soft((p - .14) / .86)
+        tip = 56 * soft(p / .55)
+        back = self._on_toes(tip) + Vector((-.110 + .330 * go, .60 * go, .055 * math.sin(math.pi * go) ** 1.2))
+        front = Vector((.110, 0, z0))
+        x, y = .055 * soft((p - .15) / .85), .215 * soft((p - .20) / .80)
+        high, low = z0 + (a + c) * .9965, z0 + a * .985 + c * .10
+        z, far = high + (low - high) * sink, (a + c) * .9965
+        for q, hx in ((front, b['thigh_l'].head_local.x), (back, -b['thigh_l'].head_local.x)):
+            z = min(z, q.z + math.sqrt(max(far * far - (x + hx - q.x) ** 2 - (y - q.y) ** 2, .01)))
+        lean = 2 + 14 * sink
+        self.trunk((x, y, z), lean)
+        self.turn('head', X, -.6 * lean)
+        self.leg('l', front, Vector((.10, -1, 0)), 0, 8)
+        self.leg('r', back, Vector((-.10 + .25 * go, -1, -.30)), tip, 2 - 10 * go)
+        self._bells_down()
+
+    # --- lateral lunge ---------------------------------------------------------------------------------
+
+    def build_laterallunge(self):
+        for s in 'lr':
+            self.dumbbell(s, .86)
+
+    def pose_laterallunge(self, p):
+        """A wide step to the left. The hips go back and down over that foot, the right leg stays straight."""
+        self.reset()
+        b = self.rig.data.bones
+        a, c, z0 = b['calf_l'].length, b['thigh_l'].length, b['foot_l'].head_local.z
+        half, far = b['thigh_l'].head_local.x, (a + c) * .9965
+        right = Vector((-.110, 0, z0))
+        go = soft((p - .16) / .84)
+        y = .012 + .215 * go
+        end = z0 + a * math.cos(rad(24)) + c * math.cos(rad(79))   # the bent thigh is almost level at the end
+        reach = math.sqrt(far * far - (end - z0) ** 2 - .227 ** 2)
+        x = (right.x + half + reach) * go
+        z = z0 + math.sqrt(far * far - y * y - (x - half - right.x) ** 2)
+        z -= .075 * math.sin(math.pi * min(go * 1.5, 1)) ** 2       # the standing knee gives until the other foot is down
+        lean = 2 + 38 * go
+        self.trunk((x, y, z), lean)
+        self.turn('neck_01', X, -.20 * lean)
+        self.turn('head', X, -.26 * lean)
+        self.leg('r', right, Vector((-.06, -1, 0)), 0, 6)
+        out = soft(p / .50)
+        left = Vector((.110 + (reach + 2 * half - .110 - .110 + .030) * out, 0, z0 + .050 * math.sin(math.pi * out) ** 1.2))
+        hip = self.head('thigh_l')
+        left.z = max(left.z, hip.z - math.sqrt(max(far * far - (hip.x - left.x) ** 2 - (hip.y - left.y) ** 2, .01)))
+        self.leg('l', left, Vector((.16, -1, 0)), 0, 10)
+        for s, sx in (('l', 1), ('r', -1)):
+            wide = soft(p / .28)                                    # the left dumbbell goes round the outside of the thigh
+            self.arm(s, Vector((sx * (.20 + (.24 * wide if s == 'l' else .05 * go)), .03 - (.26 * go if s == 'l' else .20 * wide), -1)),
+                     Vector((sx * (.12 + (.14 * wide - .09 * go if s == 'l' else .05 * go)), -.07 - (.30 * go if s == 'l' else .24 * wide), -1)), -Y)
+
+    # --- side bend -------------------------------------------------------------------------------------
+
+    def build_sidebend(self):
+        self.dumbbell('l', 1.06)
+
+    def pose_sidebend(self, p):
+        """The dumbbell pulls to the left, the right side of the belly brings the body back up. The hips stay."""
+        self.reset()
+        self.trunk(self.legs(4, 4, .130, 10) + X * -.018 * p, 1)
+        for n, a in (('pelvis', 2), ('spine_01', 9), ('spine_02', 12), ('spine_03', 9), ('neck_01', 1), ('head', -2)):
+            self.turn(n, Y, a * p)
+        self.feet((.130, 0), 10)
+        self.arm('l', Vector((.17 - .05 * p, .02, -1)), Vector((.08 - .03 * p, -.05, -1)), -Y)
+        self._hands_behind_head('r')
+
+    # --- suitcase carry --------------------------------------------------------------------------------
+
+    def build_carrysuit(self):
+        self.dumbbell('l', 1.16)
+        self._lane(self._walked(.255), -.78, .56)
+
+    def pose_carrysuit(self, p):
+        """One weight on one side: the trunk stays upright, the free arm swings with the opposite leg."""
+        w = self._walk(p, .255)
+        self.shrug(back=4, lean=2)
+        self.arm('l', Vector((.25, .02, -1)), Vector((.15, -.04, -1)), -Y)
+        a = rad(17 * math.cos(2 * math.pi * w) + 2)                 # it goes forward together with the left leg
+        b = a + rad(16 + 5 * math.cos(2 * math.pi * w))
+        self.arm('r', Vector((-.20, -math.sin(a), -math.cos(a))), Vector((-.06, -math.sin(b), -math.cos(b))), Vector((.4, -1, 0)), False)
+        self.fingers('r', self.loose)

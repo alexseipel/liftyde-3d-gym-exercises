@@ -1,6 +1,6 @@
 # Liftyde 3D Gym Exercises
 
-A 3D figure that performs 100 gym exercises in the browser. You can turn it, slow it down and see which muscles work. It is drawn with plain WebGL2: no dependencies and no build step.
+A 3D figure that performs 292 gym exercises in the browser. You can turn it, slow it down and see which muscles work. It is drawn with plain WebGL2: no dependencies and no build step.
 
 **[Try the demo](https://alexseipel.github.io/liftyde-3d-gym-exercises/)**
 
@@ -62,7 +62,7 @@ If you have your own clock, use `Figure` from `src/figure.js`. It draws one mome
 
 ## Exercises
 
-100 of the best-known gym exercises: 21 with a barbell, 26 with dumbbells, 27 with your bodyweight, 16 on machines and 10 on cables. **[See the list](docs/EXERCISES.md)** with all ids and the sources of every motion. In code, `player.exercises` has the same.
+292 gym exercises: 52 with a barbell, 56 with dumbbells, 6 with a kettlebell, 73 with your bodyweight, 48 on machines, 10 on the Smith machine, 37 on cables and 10 with a resistance band. **[See the list](docs/EXERCISES.md)** with all ids and the sources of every motion. In code, `player.exercises` has the same.
 
 The motions were built from published guides and studies, and angles and distances were measured on the figure. No person was recorded and no trainer has reviewed them.
 
@@ -86,7 +86,7 @@ To show the figure sooner, let the browser fetch the files before the script ask
 
 This library is meant to grow. [CONTRIBUTING.md](CONTRIBUTING.md) says how to report a motion that looks wrong, fix it, or add an exercise that is missing.
 
-Every motion is a short Python program, not a recording. `source/` holds the programs of all 100 exercises and the scripts that turn them into the files in `data/`:
+Every motion is a short Python program, not a recording. `source/` holds the programs of all 292 exercises and the scripts that turn them into the files in `data/`:
 
 ```sh
 pip install -r source/requirements.txt

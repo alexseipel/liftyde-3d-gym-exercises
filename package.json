@@ -1,8 +1,8 @@
 {
   "name": "liftyde-3d-gym-exercises",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
-  "description": "100 gym exercises performed by a 3D figure, drawn in plain WebGL2",
+  "description": "292 gym exercises performed by a 3D figure, drawn in plain WebGL2",
   "type": "module",
   "exports": "./src/player.js",
   "files": ["src", "data", "docs/FORMAT.md", "LICENSE-ASSETS.txt"],

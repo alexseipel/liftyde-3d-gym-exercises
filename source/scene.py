@@ -101,6 +101,28 @@ def swing(a, b, p):
     return Matrix.Rotation(q.angle * p, 3, q.axis) @ a
 
 
+def across(axis, toward):
+    """A handle's own frame: X along the hand's axis, Z as far toward the pulley as that allows."""
+    x = Vector(axis).normalized()
+    z = Vector(toward)
+    z = (z - x * z.dot(x)).normalized()
+    return Matrix((x, z.cross(x), z)).transposed()
+
+
+def sphere(bm, at, r, n=16, m=10):
+    """n points around, m rows from top to bottom. By hand: Blender's own sphere lists its faces in another order every time."""
+    at = Vector(at)
+    rows = [[bm.verts.new(at + r * Vector((math.sin(math.pi * j / m) * math.cos(2 * math.pi * i / n), math.sin(math.pi * j / m) * math.sin(2 * math.pi * i / n),
+                                           math.cos(math.pi * j / m)))) for i in range(n)] for j in range(1, m)]
+    top, low = bm.verts.new(at + Z * r), bm.verts.new(at - Z * r)
+    for i in range(n):
+        k = (i + 1) % n
+        bm.faces.new((top, rows[0][i], rows[0][k]))
+        bm.faces.new((low, rows[-1][k], rows[-1][i]))
+        for a, b in zip(rows, rows[1:]):
+            bm.faces.new((a[i], b[i], b[k], a[k]))
+
+
 class Scene:
     def __init__(self, key, spec):
         bpy.ops.wm.open_mainfile(filepath=str(FIGURE))

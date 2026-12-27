@@ -348,7 +348,7 @@ def live(motion, key, how, manner):
     if 'carry' in how:                                       # steps and jumps: the ground has to be able to carry it
         carry = how['carry']
         load = t0[:, BONES:BONES + motion.held].mean(1) if carry.get('load') else None
-        aside, aloft = steadied(rotate, base.q, base.x, PIVOT, load, carry.get('load', 0), REP, get('hands', 'path') != 'path', carry.get('levels', (0,)), stride=carry.get('stride', 0.0))
+        aside, aloft = steadied(rotate, base.q, base.x, PIVOT, load, carry.get('load', 0), REP, get('hands', 'path') != 'path', carry.get('levels', (0,)), stride=carry.get('stride', 0.0), waves=carry.get('waves', 18))
         b.x[:, PELVIS] += aside
     foot = {}
     for s, forward, turned in (('l', -13, 3.0), ('r', 8, -1.0)):    # nobody stands like a drawing: one foot a little ahead

@@ -6,7 +6,7 @@ import math
 import numpy as np
 from mathutils import Matrix, Vector
 
-from scene import DOWN_FIRST, UP_FIRST, X, Y, Z, rad, soft
+from scene import DOWN_FIRST, UP_FIRST, X, Y, Z, positions, rad, soft
 
 EXERCISES = {
     'legpress': dict(id='leg-press', name='Leg press', equipment='Machine', working=['quads', 'glutes'], helping=['inner thighs'],
@@ -41,6 +41,70 @@ EXERCISES = {
         beats=UP_FIRST, az=30, el=17, at=(0, .02, .74), dist=9.2, lens=90),
     'seatedcalf': dict(id='seated-calf-raise', name='Seated calf raise', equipment='Machine', working=['calves'], helping=[],
         beats=UP_FIRST, az=112, el=13, at=(0, -.3, .62), dist=8.6, lens=92),
+    'machinepulldown': dict(id='machine-lat-pulldown', name='Lat pulldown', equipment='Machine', working=['lats'], helping=['biceps', 'rear delts', 'upper back'],
+        beats=UP_FIRST, az=140, el=12, at=(0, -.22, 1.02), dist=9.0, lens=92),
+    'inclinechest': dict(id='machine-incline-chest-press', name='Incline chest press', equipment='Machine', working=['chest'], helping=['front delts', 'triceps'],
+        beats=UP_FIRST, az=44, el=12, at=(0, .02, .92), dist=10.4, lens=92),
+    'seatedbackext': dict(id='machine-back-extension', name='Back extension', equipment='Machine', working=['lower back'], helping=['glutes', 'hamstrings'],
+        beats=UP_FIRST, az=140, el=14, at=(0, -.24, .72), dist=9.6, lens=90),
+    'assistedchinup': dict(id='assisted-chin-up', name='Assisted chin-up', equipment='Machine', working=['lats'], helping=['biceps', 'rear delts'],
+        beats=UP_FIRST, az=140, el=6, at=(0, .05, 1.2), dist=11.4, lens=92),
+    'assisteddip': dict(id='assisted-dip', name='Assisted dip', equipment='Machine', working=['chest'], helping=['triceps', 'front delts'],
+        beats=DOWN_FIRST, az=52, el=9, at=(0, .02, 1.1), dist=10.4, lens=95),
+    'assistedtridip': dict(id='assisted-triceps-dip', name='Assisted triceps dip', equipment='Machine', working=['triceps'], helping=['chest', 'front delts'],
+        beats=DOWN_FIRST, az=118, el=9, at=(0, -.1, 1.12), dist=12.0, lens=95),
+    'onelegext': dict(id='single-leg-extension', name='Single-leg extension', equipment='Machine', working=['quads'], helping=[],
+        beats=UP_FIRST, az=54, el=11, at=(0, -.1, .72), dist=8.8, lens=92),
+    'onelegpress': dict(id='single-leg-press', name='Single-leg press', equipment='Machine', working=['quads', 'glutes'], helping=['inner thighs', 'hamstrings'],
+        beats=DOWN_FIRST, az=100, el=11, at=(0, -.3, .7), dist=9.4, lens=88),
+    'calfpress': dict(id='leg-press-calf-raise', name='Calf raise on the leg press', equipment='Machine', working=['calves'], helping=[],
+        beats=UP_FIRST, az=112, el=12, at=(0, -.3, .7), dist=9.4, lens=88),
+    'highrow': dict(id='machine-high-row', name='High row', equipment='Machine', working=['lats', 'upper back'], helping=['biceps', 'rear delts'],
+        beats=UP_FIRST, az=136, el=12, at=(0, -.24, .92), dist=9.2, lens=92),
+    'machinelateral': dict(id='machine-lateral-raise', name='Lateral raise', equipment='Machine', working=['side delts'], helping=['front delts'],
+        beats=UP_FIRST, az=34, el=11, at=(0, 0, .82), dist=9.4, lens=95),
+    'crunchmachine': dict(id='machine-crunch', name='Crunch', equipment='Machine', working=['abs'], helping=['obliques'],
+        beats=UP_FIRST, az=62, el=10, at=(0, 0, .8), dist=9.2, lens=92),
+    'isochest': dict(id='iso-lateral-chest-press', name='Iso-lateral chest press', equipment='Machine', working=['chest'], helping=['front delts', 'triceps'],
+        beats=UP_FIRST, az=44, el=12, at=(0, 0, .86), dist=10.0, lens=92),
+    'isorow': dict(id='iso-lateral-row', name='Iso-lateral row', equipment='Machine', working=['upper back', 'lats'], helping=['biceps', 'rear delts'],
+        beats=UP_FIRST, az=136, el=13, at=(0, -.3, .88), dist=10.4, lens=90),
+    'isopulldown': dict(id='iso-lateral-pulldown', name='Iso-lateral pulldown', equipment='Machine', working=['lats'], helping=['biceps', 'rear delts', 'upper back'],
+        beats=UP_FIRST, az=140, el=12, at=(0, -.36, 1.02), dist=10.8, lens=95),
+    'machinecurl': dict(id='machine-curl', name='Biceps curl', equipment='Machine', working=['biceps'], helping=['forearms'],
+        beats=UP_FIRST, az=52, el=14, at=(0, -.28, .74), dist=9.6, lens=90),
+    'preachermachine': dict(id='machine-preacher-curl', name='Preacher curl', equipment='Machine', working=['biceps'], helping=['forearms'],
+        beats=UP_FIRST, az=58, el=14, at=(0, -.16, .72), dist=9.4, lens=90),
+    'triextension': dict(id='machine-triceps-extension', name='Triceps extension', equipment='Machine', working=['triceps'], helping=[],
+        beats=UP_FIRST, az=104, el=10, at=(0, -.28, .78), dist=9.6, lens=90),
+    'thrustmachine': dict(id='machine-hip-thrust', name='Hip thrust', equipment='Machine', working=['glutes'], helping=['hamstrings', 'quads'],
+        beats=UP_FIRST, az=62, el=13, at=(0, .16, .58), dist=10.2, lens=92),
+    'kickmachine': dict(id='machine-glute-kickback', name='Glute kickback', equipment='Machine', working=['glutes'], helping=['hamstrings'],
+        beats=UP_FIRST, az=122, el=9, at=(0, -.12, .9), dist=10.6, lens=90),
+    'machinedecline': dict(id='machine-decline-chest-press', name='Decline chest press', equipment='Machine', working=['chest'], helping=['front delts', 'triceps'],
+        beats=UP_FIRST, az=48, el=11, at=(0, 0, .74), dist=9.6, lens=92),
+    'pullovermachine': dict(id='machine-pullover', name='Pullover', equipment='Machine', working=['lats'], helping=['rear delts', 'triceps'],
+        beats=UP_FIRST, az=128, el=11, at=(0, .12, .9), dist=10.4, lens=95),
+    'shrugmachine': dict(id='machine-shrug', name='Shrug', equipment='Machine', working=['traps'], helping=[],
+        beats=UP_FIRST, az=138, el=11, at=(0, .3, .9), dist=10.4, lens=95),
+    'dipmachine': dict(id='machine-dip', name='Seated dip', equipment='Machine', working=['triceps'], helping=['chest', 'front delts'],
+        beats=UP_FIRST, az=118, el=11, at=(0, .16, .78), dist=10.0, lens=95),
+    'pendulumsquat': dict(id='pendulum-squat', name='Pendulum squat', equipment='Machine', working=['quads'], helping=['glutes', 'inner thighs'],
+        beats=DOWN_FIRST, az=58, el=11, at=(0, .3, .92), dist=11.4, lens=88),
+    'beltsquat': dict(id='belt-squat', name='Belt squat', equipment='Machine', working=['quads', 'glutes'], helping=['inner thighs'],
+        beats=DOWN_FIRST, az=62, el=11, at=(0, -.3, .92), dist=11.0, lens=88),
+    'vsquat': dict(id='v-squat', name='V-squat', equipment='Machine', working=['quads', 'glutes'], helping=['inner thighs', 'hamstrings'],
+        beats=DOWN_FIRST, az=58, el=11, at=(0, .3, .98), dist=11.8, lens=88),
+    'levelpress': dict(id='horizontal-leg-press', name='Horizontal leg press', equipment='Machine', working=['quads', 'glutes'], helping=['inner thighs'],
+        beats=UP_FIRST, az=62, el=12, at=(0, -.56, .64), dist=11.4, lens=88),
+    'standingcurl': dict(id='standing-leg-curl', name='Standing leg curl', equipment='Machine', working=['hamstrings'], helping=['calves'],
+        beats=UP_FIRST, az=118, el=9, at=(0, -.14, .9), dist=10.4, lens=90),
+    'reversehyper': dict(id='reverse-hyperextension', name='Reverse hyperextension', equipment='Machine', working=['glutes', 'hamstrings'], helping=['lower back'],
+        beats=UP_FIRST, az=118, el=13, at=(0, .06, .72), dist=10.6, lens=90),
+    'gluteham': dict(id='glute-ham-raise', name='Glute-ham raise', equipment='Machine', working=['hamstrings'], helping=['glutes', 'lower back'],
+        beats=DOWN_FIRST, az=110, el=10, at=(0, -.14, .96), dist=12.4, lens=95),
+    'torsomachine': dict(id='machine-torso-rotation', name='Torso rotation', equipment='Machine', working=['obliques'], helping=['abs'],
+        beats=[(1.7, 1), (.35, 1), (1.7, 0), (.35, 0)], az=34, el=13, at=(0, .1, .8), dist=10.0, lens=92),
 }
 
 
@@ -264,15 +328,15 @@ class Machines:
         low = Vector((0, ball.y + .118 - b['foot_l'].head_local.y, ball.z))
         return Matrix.Rotation(rad(flat), 3, 'X') @ (low + Matrix.Rotation(rad(tip), 3, 'X') @ Vector((0, foot.y, foot.z)))
 
-    def _calf_body(self, tip):
+    def _calf_body(self, tip, back=.085, lean=2):
         self.reset()
         b = self.rig.data.bones
         ball = Vector((0, 0, self.STEP))
         ankle = ball + self.over_ball(tip)
         reach = (b['thigh_l'].length + b['calf_l'].length) * .9975
-        y = ball.y + .085
+        y = ball.y + back
         side = .115 - b['thigh_l'].head_local.x
-        self.trunk((0, y, ankle.z + math.sqrt(reach ** 2 - (y - ankle.y) ** 2 - side ** 2)), 2)
+        self.trunk((0, y, ankle.z + math.sqrt(reach ** 2 - (y - ankle.y) ** 2 - side ** 2)), lean)
         for s, sx in (('l', 1), ('r', -1)):
             self.leg(s, ankle + X * sx * .115, Vector((sx * .05, -1, 0)), tip, 4)
             self.bend_toes(s, -tip)
@@ -933,3 +997,1213 @@ class Machines:
         self.moving['lever'].matrix_world = m
         for s, sx in (('l', 1), ('r', -1)):
             self.hold(s, m @ (self.calf_grip + X * sx * .175), X * -sx, Vector((0, -1, -.15)), Vector((sx * .55, .75, -1)), .85)
+
+    # --- used by several of the following --------------------------------------------------------------
+
+    LEVER_X = .345                  # the levers run beside the elbows
+
+    def _elbow_levers(self, hand):
+        """Two levers, joined, that turn about the line through both elbows. Their -Y runs along the forearms to `hand`."""
+        e = self.head('lowerarm_l')
+        self.elbow = Vector((0, e.y, e.z))
+        root, r, x = self.empty('lever'), (hand - self.elbow).length, self.LEVER_X
+        for sx in (-1, 1):
+            self.rod(f'Lever hub {sx}', (sx * (x - .030), 0, 0), (sx * (x + .030), 0, 0), .044, 'steel', root, bevel=.006)
+            self.rod(f'Lever cap {sx}', (sx * (x + .026), 0, 0), (sx * (x + .040), 0, 0), .028, 'accent', root, bevel=.004)
+            self.box(f'Lever {sx}', (.034, r + .025, .046), (sx * x, -(r + .025) / 2, 0), 'frame', parent=root, bevel=.008)
+            self.box(f'Lever post {sx}', (.050, .075, e.z - .03), (sx * (x + .065), e.y, (e.z - .03) / 2), 'frame', bevel=.008)
+            self.box(f'Lever bearing {sx}', (.060, .090, .090), (sx * (x + .065), e.y, e.z), 'frame', bevel=.010)
+        self.cross('Lever foot', e.y, 2 * x + .20, True)
+        return root, r
+
+    def _turn_lever(self, hand):
+        v = hand - self.elbow
+        self.moving['lever'].matrix_world = Matrix.Translation(self.elbow) @ Matrix.Rotation(-math.atan2(v.z, -v.y), 4, 'X')
+
+    def _stack_ahead(self):
+        """The weights stand in front of the machine."""
+        y = self.elbow.y - .62
+        self.tower('m', 0, y, 0, 1.30)
+        self.box('Machine rail', (.08, self.elbow.y - y, .055), (0, (self.elbow.y + y) / 2, .0275), 'frame', bevel=.01)
+
+    def build_assisteddip(self):
+        self.build_dip()
+        self.DECK_Y = -.020
+        y = -.66
+        self.tower('m', 0, y, 0, 1.62)
+        self.rod('Slide post', (0, y + .12, .03), (0, y + .12, 1.30), .030, 'steel')
+        self.box('Slide head', (.09, .20, .06), (0, y + .08, 1.30), 'frame', bevel=.01)
+        self.box('Slide foot', (.10, .22, .05), (0, y + .09, .025), 'frame', bevel=.01)
+        deck = self.empty('deck')
+        arm = y + .12 - self.DECK_Y
+        self.box('Knee pad', (.40, .38, .075), (0, .12, -.0375), 'pad', parent=deck, bevel=.026)
+        self.box('Deck', (.34, .28, .05), (0, .12, -.10), 'frame', parent=deck, bevel=.01)
+        self.box('Deck arm', (.07, .10 - arm, .06), (0, (arm + .10) / 2, -.13), 'frame', parent=deck, bevel=.01)
+        self.box('Deck sleeve', (.10, .10, .20), (0, arm, -.13), 'frame', parent=deck, bevel=.012)
+        self.deck_high = self._assisted_dip(0)
+
+    def _assisted_dip(self, p):
+        self._dip(p, 16 + 12 * p, .42)
+        return self._on_deck()
+
+    def pose_assisteddip(self, p):
+        self.lift('m', (self.deck_high if hasattr(self, 'deck_high') else 0) - self._assisted_dip(p))
+
+    def _beam(self, name, a, b, wide, high, mat='frame', parent=None):
+        """A square tube from a to b, both at the same x."""
+        a, b = Vector(a), Vector(b)
+        d = b - a
+        self.box(name, (wide, d.length, high), (a + b) / 2, mat, math.degrees(math.atan2(d.z, d.y)), parent, bevel=.010)
+
+    def _far(self, flex):
+        """From hip to ankle with the knee bent by `flex` degrees."""
+        b = self.rig.data.bones
+        a, c = b['thigh_l'].length, b['calf_l'].length
+        return math.sqrt(a * a + c * c + 2 * a * c * math.cos(rad(flex)))
+
+    def _swing_body(self, turn):
+        """Back and shoulders ride on an arm that has turned by `turn` degrees. Returns how the arm lies now."""
+        lean = self.arm_lean + turn
+        r = Matrix.Rotation(rad(turn), 3, 'X')
+        self.reset()
+        self.trunk(self.arm_axle + r @ (self.arm_hip - self.arm_axle), lean)
+        low, chest, neck, head = self.fit['lie']
+        for n, d in (('spine_01', low), ('spine_03', chest), ('neck_01', neck + 6), ('head', head + 6)):
+            self.turn(n, X, d)
+        self.shrug(back=8, lean=lean)
+        return Matrix.Translation(self.arm_axle) @ r.to_4x4() @ Matrix.Translation(-self.arm_axle)
+
+    def _swing_machine(self, lean, leg, axle, tread, deep, plates, weight=False):
+        """lean: of the trunk at the top; leg: how far the legs lean back; axle: where the arm turns, seen from the hips;
+        deep: how far the knees bend; plates: how far along the arm they sit; weight: a counterweight behind the axle."""
+        self.arm_lean, self.tread = lean, tread
+        b = self.rig.data.bones
+        z0 = b['foot_l'].head_local.z
+        self.arm_foot = foot = Vector((0, 0, .30))
+        self.arm_hip = foot + Vector((0, math.sin(rad(leg)), math.cos(rad(leg)))) * self._far(13)
+        self.arm_axle = self.arm_hip + Vector((0, *axle))
+        self.arm_turn = 0
+        end = self._far(deep)
+        while (self.arm_axle + Matrix.Rotation(rad(self.arm_turn), 3, 'X') @ (self.arm_hip - self.arm_axle) - foot).length > end:
+            self.arm_turn += .25
+            assert self.arm_turn < 45, 'the arm never gets that deep'
+        self._swing_body(0)
+        g = rad(90 + lean)
+        slope, front = Vector((0, math.cos(g), math.sin(g))), Vector((0, -math.sin(g), math.cos(g)))
+        co = self.torso()
+        up = (co - np.array(self.arm_hip)) @ np.array(slope)
+        back = float((co[(abs(co[:, 0]) < .13) & (up > .10) & (up < .60)] @ np.array(front)).min()) + .006
+        on = lambda u, off: front * (back - off) + slope * (self.arm_hip.dot(slope) + u)
+        arm, tilt = self.empty('sled'), 90 + lean
+        self.box('Back pad', (.34, .80, .075), on(.34, .0375), 'pad', tilt, arm, bevel=.026)
+        self.box('Pad plate', (.22, .60, .04), on(.34, .090), 'frame', tilt, arm, bevel=.010)
+        for sx in (-1, 1):
+            over = (abs(co[:, 0] - sx * .125) < .035) & (up > .40) & (up < .62)
+            t = float(up[over].max())
+            self.box(f'Shoulder pad {sx}', (.10, .075, .19), on(t + .048, -.085) + X * sx * .125, 'rubber', tilt, arm, bevel=.026)
+            self.box(f'Shoulder arm {sx}', (.05, .05, .24), on(t + .112, -.02) + X * sx * .125, 'frame', tilt, arm, bevel=.01)
+            self.rod(f'Yoke grip {sx}', on(t + .02, -.13) + X * sx * .235, on(t + .02, -.29) + X * sx * .235, .0165, 'rubber', arm, bevel=.002)
+            self.rod(f'Yoke arm {sx}', on(t + .02, -.14) + X * sx * .235, on(t + .105, -.11) + X * sx * .125, .012, 'steel', arm, seg=12)
+        self.arm_grip = (on(t + .02, -.215), slope, front)
+        self.box('Yoke', (.32, .06, .06), on(t + .112, .09), 'frame', tilt, arm, bevel=.01)
+        self.box('Spine', (.08, t - .05, .06), on((t + .16) / 2, .115), 'frame', tilt, arm, bevel=.01)
+        a = self.arm_axle
+        hold = on(.42, .135)
+        self.box('Arm cross', (.68, .07, .07), hold, 'frame', tilt, arm, bevel=.01)
+        way = (a - hold).normalized()
+        for sx in (-1, 1):
+            self._beam(f'Arm {sx}', hold + X * sx * .31 - way * .03, a + X * sx * .31 + way * (.30 if weight else .05), .055, .085, 'frame', arm)
+            self.rod(f'Axle hub {sx}', a + X * sx * .275, a + X * sx * .345, .052, 'steel', arm, bevel=.006)
+            self.rod(f'Axle cap {sx}', a + X * sx * .455, a + X * sx * .470, .030, 'accent', bevel=.004)
+            self.box(f'Post {sx}', (.07, .09, a.z + .05), (sx * .41, a.y, (a.z + .05) / 2), 'frame', bevel=.01)
+            self._beam(f'Brace {sx}', (sx * .41, a.y - .50, .05), (sx * .41, a.y - .02, a.z * .62), .05, .05)
+            self.box(f'Floor side {sx}', (.07, a.y + .20 + .30, .055), (sx * .41, (a.y + .20 - .30) / 2, .0275), 'frame', bevel=.01)
+        self.rod('Axle', a - X * .455, a + X * .455, .022, 'steel', bevel=.004)
+        self.box('Floor back', (.88, .07, .055), (0, a.y + .18, .0275), 'frame', bevel=.01)
+        if weight:
+            self.box('Counterweight', (.60, .13, .15), a + way * .30, 'rubber', math.degrees(math.atan2(way.z, way.y)), arm, bevel=.014)
+        q = hold.lerp(a, plates)
+        self.discs(arm, .40, q.y, q.z, .19)
+        r = Matrix.Rotation(rad(tread), 3, 'X')
+        plate = foot + r @ Vector((0, -.055, -z0 - .018))
+        self.box('Foot plate', (.66, .44, .036), plate, 'frame', tread, bevel=.010)
+        self.box('Foot grip', (.60, .38, .006), plate + r @ Z * .0165, 'rubber', tread, bevel=.002)
+        self.box('Foot post', (.50, .22, plate.z - .05), (0, plate.y, (plate.z - .05) / 2), 'frame', bevel=.012)
+        self.box('Floor front', (.88, .07, .055), (0, -.27, .0275), 'frame', bevel=.01)
+
+    def _pose_swing(self, p):
+        m = self._swing_body(self.arm_turn * p)
+        self.moving['sled'].matrix_world = m
+        for s, sx in (('l', 1), ('r', -1)):
+            self.leg(s, self.arm_foot + X * sx * .165, Vector((sx * .30, -1, .45)), self.tread, 10)
+        at, slope, front = self.arm_grip
+        r = m.to_3x3()
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, m @ (at + X * sx * .235), r @ -front, r @ slope, r @ Vector((sx * .55, .1, -1)), .8)
+
+    def _own_plates(self, out, share, r):
+        """Every lever carries its own plates, `share` of the way from its joint to the hand."""
+        for s, sx in (('l', 1), ('r', -1)):
+            root, x, y = self.moving['lever_' + s], sx * out, -self.arc_r * share
+            self.rod('Peg ' + s, (x, y, 0), (x + sx * .165, y, 0), .022, 'steel', root, bevel=.003)
+            first = len(self.gear)
+            for i in range(2):
+                self.rubber_disc(f'Plate {s}{i}', x + sx * (.030 + .048 * i), x + sx * (.074 + .048 * i), r, root)
+            for o, _ in self.gear[first:]:
+                o.location = (0, y, 0)
+
+    MPULL_X, MPULL_SIDE = .285, .400
+
+    # --- lat pulldown ----------------------------------------------------------------------------------
+
+    def build_machinepulldown(self):
+        self.seat = .60
+        self._pulldown_body(1)
+        co = self.torso()
+        self.seat_top = sz = float(co[(abs(co[:, 0]) < .2) & (abs(co[:, 1]) < .12), 2].min()) + .014
+        self.box('Seat pad', (.34, .38, .075), (0, -.03, sz - .037), 'pad', bevel=.028)
+        self.rod('Seat post', (0, -.04, .05), (0, -.04, sz - .07), .036, 'frame', bevel=.004)
+        knee = self.head('calf_l')
+        tz = float(co[(abs(co[:, 1] - (knee.y + .115)) < .03) & (abs(abs(co[:, 0]) - .17) < .06), 2].max())
+        self.rod('Thigh pad', (-.27, knee.y + .115, tz + .058), (.27, knee.y + .115, tz + .058), .062, 'pad', bevel=.02)
+        self.rod('Pad axle', (-.30, knee.y + .115, tz + .058), (.30, knee.y + .115, tz + .058), .012, 'steel')
+        self.box('Pad post', (.05, .05, tz - .002), (0, knee.y - .02, (tz + .058) / 2 + .03), 'frame', bevel=.008)
+        self.box('Pad arm', (.05, .17, .05), (0, knee.y + .045, tz + .058), 'frame', bevel=.008)
+        # From nearly straight arms down to the height of the shoulders, in front of them.
+        sh, reach = self.head('upperarm_l'), self.reach('l', .988)
+        a = Vector((0, sh.y - .150, 0))
+        a.z = sh.z + math.sqrt(reach ** 2 - .150 ** 2 - (self.MPULL_X - sh.x) ** 2)
+        self._pulldown_body(0)
+        sh = self.head('upperarm_l')
+        b = Vector((0, sh.y - .165, sh.z + .010))
+        ty = knee.y - .44
+        self.swing_arms(a, b, self.MPULL_X, self.MPULL_SIDE, py=ty - .02)
+        q = self.pivot
+        self.tower('m', 0, ty - .16, 0, q.z - .10)
+        for sx in (-1, 1):
+            self.box(f'Arm post {sx}', (.055, .08, q.z + .05), (sx * (self.MPULL_SIDE - .058), q.y, (q.z + .05) / 2), 'frame', bevel=.01)
+        self.box('Arm cross', (2 * self.MPULL_SIDE - .10, .06, .06), (0, q.y - .02, q.z - .16), 'frame', bevel=.01)
+        self.box('Floor rail', (.09, .30 - ty, .06), (0, (.22 + ty) / 2, .03), 'frame', bevel=.01)
+        self.box('Floor cross', (.56, .09, .052), (0, .20, .026), 'frame', bevel=.01)
+        self.box('Tower foot', (2 * self.MPULL_SIDE - .06, .12, .052), (0, ty, .026), 'frame', bevel=.01)
+
+    def pose_machinepulldown(self, p):
+        self._pulldown_body(raise_=(1 - p) ** 1.3)
+        at = self.swing_to(p)
+        for s, sx in (('l', 1), ('r', -1)):
+            pole = Vector((sx * (.75 - .20 * p), -.35 + .42 * p, -.6 - .25 * p))
+            self.hold(s, at + X * sx * self.MPULL_X, X * -sx, Vector((-sx * .02, -.05, 1)), pole, .8)
+        self.lift('m', .36 * p)
+
+    # --- incline chest press ---------------------------------------------------------------------------
+
+    def _incline_seat(self):
+        self._recline(60, .52, 6)
+        self.feet((.22, -.46), 12, .5)
+
+    INCLINE_X, INCLINE_SIDE = .290, .450
+
+    def build_inclinechest(self):
+        self._incline_seat()
+        self.back_pad(.04, .84)
+        self.seat_pad(-.34, .10)
+        lean = -30
+        sh, reach, co = self.head('upperarm_l'), self.reach('l', .985), self.torso()
+        z = sh.z - .040                                             # level with the upper chest
+        front = float(co[(abs(co[:, 0]) < .20) & (abs(co[:, 2] - z) < .04), 1].min())
+        self.shrug(back=-12, lean=lean)
+        sh = self.head('upperarm_l')
+        flat = math.sqrt(reach ** 2 - (self.INCLINE_X - sh.x) ** 2)
+        way = rad(47)                                               # up and forward
+        self.swing_arms(Vector((0, front - .015, z)), sh + Vector((-sh.x, -flat * math.cos(way), flat * math.sin(way))),
+                        self.INCLINE_X, self.INCLINE_SIDE, py=.50)
+        q = self.pivot
+        self.tower('m', 0, .74, 180, 1.62)
+        for sx in (-1, 1):
+            self.box(f'Arm post {sx}', (.055, .08, q.z + .05), (sx * (self.INCLINE_SIDE - .058), q.y, (q.z + .05) / 2), 'frame', bevel=.01)
+        self.box('Arm cross', (2 * self.INCLINE_SIDE - .10, .06, .06), (0, q.y - .02, q.z - .10), 'frame', bevel=.01)
+        self.box('Pad post', (.07, .34, .06), (0, .50, .80), 'frame', bevel=.008)
+        self.base(-.40, .74, (-.30, .50), (q.y, 2 * self.INCLINE_SIDE - .04))
+
+    def pose_inclinechest(self, p):
+        self._incline_seat()
+        self.shrug(back=-12 * soft(p), lean=-30)
+        at = self.swing_to(p)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, at + X * sx * self.INCLINE_X, X * -sx, Vector((0, -1, .9)), Vector((sx * .80, .25, -.70)), .85)
+        self.lift('m', .34 * p)
+
+    # --- back extension --------------------------------------------------------------------------------
+
+    BACK_LEAN = (25, -20)
+
+    def _back_body(self, lean):
+        self.reset()
+        self.trunk((0, 0, .58), lean)
+        self.turn('neck_01', X, -.10 * lean)
+        self.turn('head', X, -.15 * lean)
+        for s, sx in (('l', 1), ('r', -1)):                         # feet on a sloping plate, knees bent
+            self.leg(s, Vector((sx * .130, -.590, .262)), Vector((sx * .10, -.5, 1)), -26, 6)
+
+    def build_seatedbackext(self):
+        self._back_body(0)
+        co, hip = self.torso(), Vector((0, 0, .58))
+        up, wide = .400, .060
+        on = (abs(co[:, 0]) < .16) & (abs(co[:, 2] - hip.z - up) < wide)
+        back = float(co[on, 1].max()) - .004
+        root = self.empty('lever')                                  # it turns at the hips, together with the trunk
+        self.box('Back pad', (.40, .075, .170), (0, back + .036, up), 'pad', parent=root, bevel=.028)
+        self.box('Pad plate', (.34, .022, .13), (0, back + .082, up), 'frame', parent=root, bevel=.006)
+        for sx in (-1, 1):
+            self.rod(f'Hub {sx}', (sx * .255, 0, 0), (sx * .325, 0, 0), .050, 'steel', root, bevel=.006)
+            self.rod(f'Hub cap {sx}', (sx * .320, 0, 0), (sx * .334, 0, 0), .028, 'accent', root, bevel=.004)
+            q = Vector((sx * .275, back + .085, up))
+            self.box(f'Arm low {sx}', (.034, back + .085, .046), (sx * .275, (back + .085) / 2, 0), 'frame', parent=root, bevel=.008)
+            self.box(f'Arm {sx}', (.034, .046, up + .05), (sx * .275, q.y, up / 2), 'frame', parent=root, bevel=.008)
+            self.box(f'Hub post {sx}', (.045, .07, hip.z + .03), (sx * .315, 0, (hip.z + .03) / 2), 'frame', bevel=.008)
+        self.box('Arm cross', (.58, .046, .046), (0, back + .088, up), 'frame', parent=root, bevel=.008)
+        self.seat_pad(-.22, .12, .36)
+        g = rad(26)
+        n = Vector((0, math.sin(g), math.cos(g)))
+        sole = Vector((0, -.590, .262)) - n * (self.rig.data.bones['foot_l'].head_local.z + .019)
+        plate = sole + Vector((0, -math.cos(g), math.sin(g))) * .060
+        self.box('Foot plate', (.46, .36, .022), plate, 'rubber', -26, bevel=.008)
+        self.box('Foot post', (.07, .07, plate.z), (0, plate.y, plate.z / 2), 'frame', bevel=.008)
+        self.tower('m', 0, -1.06, 0, 1.40)                          # in front, so that nothing hides the back
+        self.base(-1.06, .36, (0, .70), (.34, .50))
+
+    def pose_seatedbackext(self, p):
+        lean = self.BACK_LEAN[0] + (self.BACK_LEAN[1] - self.BACK_LEAN[0]) * p
+        self._back_body(lean)
+        self._hands_on_ribs()
+        self.moving['lever'].matrix_world = Matrix.Translation((0, 0, .58)) @ Matrix.Rotation(rad(lean), 4, 'X')
+        self.lift('m', .28 * p)
+
+    # --- assisted chin-up ------------------------------------------------------------------------------
+
+    def build_assistedchinup(self):
+        self.PULL_GRIP, self.PULL_SLEEVE, self.BAR_HIGH = .205, (.10, .31), 2.14
+        self.build_assistedpullup()
+
+    def pose_assistedchinup(self, p):
+        self.pose_chinup(p)
+        self._on_deck()
+        self.lift('m', .50 * (1 - p))
+
+    # --- assisted triceps dip --------------------------------------------------------------------------
+
+    def build_assistedtridip(self):
+        def assisted(p):
+            self._dip(p, 5 + 7 * p, .05)
+            return self._on_deck()
+        self._assisted_dip = assisted
+        self.build_assisteddip()
+
+    def pose_assistedtridip(self, p):
+        self.pose_assisteddip(p)
+
+    # --- single-leg extension --------------------------------------------------------------------------
+
+    def build_onelegext(self):
+        self.build_legextension()
+
+    def pose_onelegext(self, p):
+        self._knee_body(78)
+        self._shins(-8 + 92 * p)
+        self._shin_at('r', -8)                                      # the other leg stays down
+        self.hold_on()
+        self.lift('m', .36 * p)
+
+    # --- single-leg press ------------------------------------------------------------------------------
+
+    def build_onelegpress(self):
+        self.build_legpress()
+
+    def pose_onelegpress(self, p):
+        self._sled_body()
+        b = self.rig.data.bones
+        a, c = b['thigh_l'].length, b['calf_l'].length
+        self.sled_d = tuple(math.sqrt(a * a + c * c + 2 * a * c * math.cos(rad(flex))) for flex in (12, 95))
+        at = self._ankles(p)
+        self.leg('l', at + X * .115, Vector((.16, 0, 0)) + self.over, -(90 + self.RAIL), 3)
+        self.leg('r', Vector((-.165, -.640, b['foot_r'].head_local.z)), Vector((-.06, -.5, 1)), 0, 8)      # the other foot stands on the floor
+        self.moving['sled'].matrix_world = Matrix.Translation(at - self._ankles(0))
+        self.hold_on()
+
+    # --- calf raise on the leg press -------------------------------------------------------------------
+
+    CALF_PRESS = (-17, 32)          # the heels go past the edge of the plate, then the balls of the feet push it away
+
+    def build_calfpress(self):
+        self.build_legpress()
+
+    def pose_calfpress(self, p):
+        self._sled_body()
+        b = self.rig.data.bones
+        hip = Vector((0, *self.head('thigh_l').yz))
+        tip = self.CALF_PRESS[0] + (self.CALF_PRESS[1] - self.CALF_PRESS[0]) * p
+        turn = tip - 90 - self.RAIL
+        ankle = self.over_ball(tip, -90 - self.RAIL)                # seen from the ball of the foot
+        long = (b['thigh_l'].length + b['calf_l'].length) * .9955
+        off = self.over * -.185 + ankle                             # the balls are just above the lower edge of the plate
+        s = -off.dot(self.along) + math.sqrt(long ** 2 - .03 ** 2 - off.dot(self.over) ** 2)
+        for q, sx in (('l', 1), ('r', -1)):
+            self.leg(q, hip + self.along * s + off + X * sx * .115, Vector((sx * .10, 0, 0)) + self.over, turn, 4)
+            self.bend_toes(q, -tip)
+        plate = (self._ankles(0) - hip).dot(self.along) + self.sole + .002
+        self.moving['sled'].matrix_world = Matrix.Translation(self.along * (s - plate))
+        self.hold_on()
+
+    # --- high row --------------------------------------------------------------------------------------
+
+    HIGH_X, HIGH_SIDE = .245, .400
+
+    def build_highrow(self):
+        self._facing_pad()
+        self.seat_pad(-.20, .16, .32)
+        self.shrug(back=-6, up=16)
+        sh, reach = self.head('upperarm_l'), self.reach('l', .970)
+        way = Vector((0, -.80, .60))                                # the long arms point forward and up
+        far = math.sqrt(reach ** 2 - (self.HIGH_X - sh.x) ** 2)
+        a = Vector((0, sh.y, sh.z)) + way * far
+        self._facing_pad()
+        self.shrug(back=17, up=-4)
+        sh = self.head('upperarm_l')
+        b = Vector((0, sh.y - .080, sh.z - .190))
+        self.swing_arms(a, b, self.HIGH_X, self.HIGH_SIDE, pz=sh.z + .34)
+        q = self.pivot
+        self.tower('m', 0, -1.02, 0, q.z + .05)
+        self.chest_pad(.93, .32, -1.00)
+        co, knee = self.torso(), self.head('calf_l')
+        y = knee.y + .150
+        tz = float(co[(abs(co[:, 1] - y) < .04) & (abs(abs(co[:, 0]) - .20) < .08), 2].max())
+        self.rod('Thigh pad', (-.29, y, tz + .054), (.29, y, tz + .054), .055, 'pad', bevel=.02)
+        self.box('Thigh pad arm', (.05, y + 1.00, .05), (0, (y - 1.00) / 2, tz + .054), 'frame', bevel=.008)
+        for sx in (-1, 1):
+            self.box(f'Arm post {sx}', (.055, q.y + 1.02 + .07, .07), (sx * (self.HIGH_SIDE - .055), (q.y - 1.02) / 2, q.z), 'frame', bevel=.01)
+        self.box('Arm cross', (2 * self.HIGH_SIDE - .05, .07, .07), (0, -1.02, q.z + .035), 'frame', bevel=.01)
+        self.base(-1.02, .20, (.17, .56), (-1.02, .56))
+
+    def pose_highrow(self, p):
+        self._facing_pad()
+        self.shrug(back=-6 + 23 * soft(p), up=16 - 20 * p)
+        at = self.swing_to(p)
+        for s, sx in (('l', 1), ('r', -1)):
+            pole = Vector((sx * (.62 - .22 * p), -.10 + .70 * p, -.95))
+            self.hold(s, at + X * sx * self.HIGH_X, X * -sx, Vector((0, -.8, .6)), pole, .85)
+        self.lift('m', .36 * p)
+
+    # --- lateral raise ---------------------------------------------------------------------------------
+
+    def _raise_seat(self):
+        self._recline(84, .50)
+        self.feet((.20, -.42), 12, .3)
+
+    def build_machinelateral(self):
+        self._raise_seat()
+        self.back_pad(.04, .66)
+        self.seat_pad(-.34, .10)
+        self.shrug(up=5)
+        sh = self.head('upperarm_l')
+        upper, fore = self.pb('upperarm_l').bone.length, self.pb('lowerarm_l').bone.length
+        behind = self._behind(.45, .13).y                           # the levers turn behind the back pad
+        self.raise_pivot = Vector((sh.x, behind, sh.z))
+        for s, sx in (('l', 1), ('r', -1)):                         # drawn for an arm that hangs down, the forearm straight ahead
+            root, low, out = self.empty('lever_' + s), -(upper - .045), sx * .098
+            grip = Vector((0, sh.y - fore - .072 - behind, -upper))
+            self.rod('Lever hub ' + s, (0, -.040, 0), (0, .060, 0), .040, 'steel', root, bevel=.006)
+            self.rod('Lever cap ' + s, (0, -.052, 0), (0, -.038, 0), .026, 'accent', root, bevel=.004)
+            self.box('Lever ' + s, (.050, .036, -low + .02), (0, 0, low / 2), 'frame', parent=root, bevel=.008)
+            self.rod('Lever foot ' + s, (-sx * .015, 0, low), (out, 0, low), .018, 'frame', root)
+            self.rod('Lever axle ' + s, (out, .012, low), (out, grip.y, low), .0125, 'steel', root, seg=16)
+            self.rod('Arm pad ' + s, (out, sh.y - behind + .055, low), (out, sh.y - behind - .165, low), .046, 'pad', root, bevel=.016)
+            self.rod('Lever turn ' + s, (out, grip.y, low + .035), (0, grip.y, low + .035), .0125, 'steel', root, seg=16)
+            self.rod('Lever drop ' + s, (out, grip.y, low + .035), (out, grip.y, low), .0125, 'steel', root, seg=16)
+            self.rod('Lever grip ' + s, (0, grip.y, low + .045), (0, grip.y, -upper - .062), .0175, 'rubber', root, bevel=.003)
+        self.tower('m', 0, .46, 180, 1.50)
+        self.box('Lever beam', (2 * sh.x + .10, .06, .08), (0, behind + .075, sh.z), 'frame', bevel=.01)
+        self.box('Beam arm', (.08, .46 - behind - .07, .07), (0, (behind + .10 + .46) / 2, sh.z), 'frame', bevel=.01)
+        self.base(-.40, .46, (-.30, .50))
+
+    def pose_machinelateral(self, p):
+        self._raise_seat()
+        self.shrug(up=12 * soft(p))
+        a = rad(13 + 75 * p)
+        for s, sx in (('l', 1), ('r', -1)):
+            m = Matrix.Rotation(-sx * a, 4, 'Y')
+            self.arm(s, m @ -Z, -Y, m @ Z, False)
+            pivot = Vector((sx * self.raise_pivot.x, self.raise_pivot.y, self.raise_pivot.z))
+            v = self.head(f'lowerarm_{s}') - pivot
+            self.moving['lever_' + s].matrix_world = Matrix.Translation(pivot) @ Matrix.Rotation(-math.atan2(v.x, -v.z), 4, 'Y')
+        self.lift('m', .34 * p)
+
+    # --- crunch ----------------------------------------------------------------------------------------
+
+    CRUNCH = (17, 21, 20)           # degrees each part of the spine rolls in
+
+    def _crunch_seat(self, p):
+        self.reset()
+        self.trunk((0, 0, .54), -3 + 7 * p)
+        for n, a in zip(('spine_01', 'spine_02', 'spine_03'), self.CRUNCH):
+            self.turn(n, X, a * p)
+        self.turn('neck_01', X, 2 + 8 * p)
+        self.turn('head', X, 2 + 6 * p)
+        self.feet((.17, -.40), 8, .3)
+
+    def build_crunchmachine(self):
+        self._crunch_seat(1)
+        last = self.on_chest()
+        self._crunch_seat(0)
+        first = self.on_chest()
+        turn = last @ first.inverted()                              # the point about which the chest turns on its way down
+        a = math.atan2(turn[2][1], turn[1][1])
+        y, z = turn.translation.y, turn.translation.z
+        k = 1 / math.tan(a / 2)
+        self.crunch_pivot = Vector((0, (y - k * z) / 2, (z + k * y) / 2))
+        q, sh = self.crunch_pivot, self.head('upperarm_l')
+        self.crunch_grip = Vector((.190, sh.y - .120, sh.z + .085))
+        root, x = self.empty('lever'), .345
+        g = self.crunch_grip - q                                    # everything on the lever is drawn from its pivot
+        for sx in (-1, 1):
+            self.rod(f'Hub {sx}', (sx * (x - .040), 0, 0), (sx * (x + .035), 0, 0), .046, 'steel', root, bevel=.006)
+            self.rod(f'Hub cap {sx}', (sx * (x + .030), 0, 0), (sx * (x + .044), 0, 0), .028, 'accent', root, bevel=.004)
+            self.box(f'Lever {sx}', (.036, .050, g.z + .10), (sx * x, .150, (g.z + .10) / 2 - .02), 'frame', parent=root, bevel=.008)
+            self.box(f'Lever low {sx}', (.036, .185, .050), (sx * x, .0775, 0), 'frame', parent=root, bevel=.008)
+            self.box(f'Lever top {sx}', (.036, .150 - g.y + .03, .040), (sx * x, (.150 + g.y) / 2, g.z), 'frame', parent=root, bevel=.008)
+            self.rod(f'Lever grip {sx}', (sx * x, g.y, g.z), (sx * .125, g.y, g.z), .0175, 'rubber', root, bevel=.003)
+            self.box(f'Post {sx}', (.050, .075, q.z - .035), (sx * x, q.y, (q.z - .035) / 2), 'frame', bevel=.008)
+        self.box('Lever cross', (2 * x, .040, .040), (0, .150, g.z + .06), 'frame', parent=root, bevel=.008)
+        co = self.torso()
+        back = float(co[(abs(co[:, 0]) < .13) & (co[:, 2] > .62) & (co[:, 2] < .84), 1].max())
+        self.box('Back pad', (.30, .075, .26), (0, back + .034, .74), 'pad', bevel=.026)      # it only holds the low back
+        self.seat_pad(-.32, .12)
+        self.tower('m', 0, .56, 180, 1.45)
+        self.box('Pad arm', (.06, .56 - back - .06, .06), (0, (back + .06 + .56) / 2, .74), 'frame', bevel=.008)
+        shin = self.head('foot_l').lerp(self.head('calf_l'), .30)
+        self.rod('Shin roller', (-.27, shin.y - .100, shin.z), (.27, shin.y - .100, shin.z), .050, 'pad', bevel=.018)
+        self.box('Roller post', (.05, .05, shin.z), (0, shin.y - .100, shin.z / 2), 'frame', bevel=.008)
+        self.base(shin.y - .130, .56, (q.y, 2 * x + .05), (shin.y - .100, .16))
+
+    def pose_crunchmachine(self, p):
+        self._crunch_seat(p)
+        total = sum(self.CRUNCH) + 7
+        m = Matrix.Translation(self.crunch_pivot) @ Matrix.Rotation(rad(total * p), 4, 'X')
+        self.moving['lever'].matrix_world = m
+        r = self.on_chest().to_3x3()
+        for s, sx in (('l', 1), ('r', -1)):
+            g = self.crunch_grip - self.crunch_pivot
+            self.hold(s, m @ Vector((sx * g.x, g.y, g.z)), X * sx, r @ Vector((0, .25, 1)), r @ Vector((sx * .22, -1, -.75)), .7)
+        self.lift('m', .30 * p)
+
+    # --- iso-lateral chest press -----------------------------------------------------------------------
+
+    ISO_X, ISO_SIDE = .285, .470
+
+    def _iso_seat(self):
+        self._recline(78, .50, 8)
+        self.feet((.22, -.44), 12, .5)
+
+    def build_isochest(self):
+        self._iso_seat()
+        self.back_pad(.04, .84)
+        self.seat_pad(-.34, .10)
+        lean = -12
+        sh, reach, co = self.head('upperarm_l'), self.reach('l', .985), self.torso()
+        z = sh.z - .125                                             # the middle of the chest
+        front = float(co[(abs(co[:, 0]) < .20) & (abs(co[:, 2] - z) < .05), 1].min())
+        self.shrug(back=-14, lean=lean)
+        sh = self.head('upperarm_l')
+        up = .030                                                   # the arms end a little higher than they began
+        far = math.sqrt(reach ** 2 - up ** 2 - (self.ISO_X - sh.x) ** 2)
+        self.swing_arms(Vector((0, front - .018, z)), Vector((0, sh.y - far, sh.z + up)), self.ISO_X, self.ISO_SIDE, pz=sh.z + .74)
+        q = self.pivot
+        self._own_plates(self.ISO_SIDE - self.ISO_X, .26, .170)
+        back, x = .60, self.ISO_SIDE - .062
+        for sx in (-1, 1):
+            self.box(f'Arm post {sx}', (.055, .075, q.z + .035), (sx * x, back, (q.z + .035) / 2), 'frame', bevel=.01)
+            self.box(f'Arm beam {sx}', (.055, back - q.y + .06, .07), (sx * x, (back + q.y) / 2, q.z), 'frame', bevel=.01)
+        self.box('Arm cross', (2 * x + .05, .07, .07), (0, back, q.z), 'frame', bevel=.01)
+        self.box('Pad beam', (2 * x, .06, .06), (0, back, .92), 'frame', bevel=.01)
+        self.box('Pad post', (.07, back - .26, .06), (0, (back + .26) / 2, .92), 'frame', bevel=.008)
+        self.base(-.40, back, (-.30, .50), (back, 2 * x + .20))
+
+    def pose_isochest(self, p):
+        self._iso_seat()
+        self.shrug(back=-14 * soft(p), lean=-12)
+        at = self.swing_to(p)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, at + X * sx * self.ISO_X, X * -sx, -Y, Vector((sx * .80, .45, -.55)), .85)
+
+    # --- iso-lateral row -------------------------------------------------------------------------------
+
+    def build_isorow(self):
+        self._facing_pad()
+        self.seat_pad(-.20, .16, .32)
+        self.shrug(back=-10, up=2)
+        sh, reach = self.head('upperarm_l'), self.reach('l', 1.02)
+        low = sh.z - .205                                           # level with the lower chest
+        a = Vector((0, sh.y + .02 - math.sqrt(reach ** 2 - (sh.z - low) ** 2 - (self.MROW_X - sh.x) ** 2), low))
+        b = Vector((0, sh.y - .070, low + .005))
+        self.swing_arms(a, b, self.MROW_X, self.MROW_SIDE, pz=self.MROW_HIGH, upright=True)
+        self._own_plates(self.MROW_SIDE - self.MROW_X, .34, .165)
+        self.chest_pad(.98, .40, -.84)
+        q = self.pivot
+        self.box('Main post', (.09, .09, q.z + .05), (0, -.86, (q.z + .05) / 2), 'frame', bevel=.01)
+        for sx in (-1, 1):
+            self.box(f'Arm post {sx}', (.055, abs(q.y + .86) + .07, .07), (sx * (self.MROW_SIDE - .055), (q.y - .86) / 2, q.z), 'frame', bevel=.01)
+        self.box('Arm cross', (2 * self.MROW_SIDE - .05, .07, .07), (0, -.86, q.z), 'frame', bevel=.01)
+        self.base(-.86, .20, (.17, .56), (-.86, .70))
+        for sx in (-1, 1):                                          # feet on a rest
+            self.box(f'Foot rest {sx}', (.13, .24, .020), (sx * .27, -.36, .012), 'rubber', bevel=.006)
+
+    def pose_isorow(self, p):
+        self._facing_pad()
+        self.shrug(back=-10 + 27 * soft(p), up=2 - 5 * p)
+        at = self.swing_to(p)
+        g = self.moving['lever_l'].matrix_world.to_3x3() @ Vector((0, math.cos(rad(self.GRIP_TILT)), math.sin(rad(self.GRIP_TILT))))
+        for s, sx in (('l', 1), ('r', -1)):
+            pole = Vector((sx * (.42 - .05 * p), .25 + .65 * p, -1 + .55 * p))
+            self.hold(s, at + X * sx * self.MROW_X, g, -Y, pole, .9)
+
+    # --- iso-lateral pulldown --------------------------------------------------------------------------
+
+    def build_isopulldown(self):
+        self.seat = .60
+        self._pulldown_body(1)
+        self.seat_pad(-.22, .16, .34)
+        knee, co = self.head('calf_l'), self.torso()
+        y = knee.y + .115
+        tz = float(co[(abs(co[:, 1] - y) < .03) & (abs(abs(co[:, 0]) - .17) < .06), 2].max()) + .058
+        self.rod('Thigh pad', (-.27, y, tz), (.27, y, tz), .062, 'pad', bevel=.02)
+        self.rod('Pad axle', (-.30, y, tz), (.30, y, tz), .012, 'steel')
+        sh, reach = self.head('upperarm_l'), self.reach('l', .988)
+        a = Vector((0, sh.y - .150, 0))
+        a.z = sh.z + math.sqrt(reach ** 2 - .150 ** 2 - (self.MPULL_X - sh.x) ** 2)
+        self._pulldown_body(0)
+        sh = self.head('upperarm_l')
+        back = knee.y - .46
+        self.swing_arms(a, Vector((0, sh.y - .165, sh.z + .010)), self.MPULL_X, self.MPULL_SIDE + .02, py=back - .02)
+        q, out = self.pivot, self.MPULL_SIDE + .02 - self.MPULL_X
+        for s, sx in (('l', 1), ('r', -1)):                         # its own weight on the far end of each arm
+            self.box('Lever end ' + s, (.040, .38, .055), (sx * out, .17, 0), 'frame', parent=self.moving['lever_' + s], bevel=.008)
+        self._own_plates(out, -.30 / self.arc_r, .165)
+        for sx in (-1, 1):
+            self.box(f'Arm post {sx}', (.055, .08, q.z + .05), (sx * (self.MPULL_SIDE - .040), q.y, (q.z + .05) / 2), 'frame', bevel=.01)
+        self.box('Arm cross', (2 * self.MPULL_SIDE - .06, .06, .06), (0, q.y, q.z - .16), 'frame', bevel=.01)
+        self.box('Pad cross', (2 * self.MPULL_SIDE - .06, .06, .06), (0, q.y, tz), 'frame', bevel=.01)
+        self.box('Pad arm', (.05, y - q.y, .05), (0, (y + q.y) / 2, tz), 'frame', bevel=.008)
+        self.base(q.y, .22, (.20, .56), (q.y, 2 * self.MPULL_SIDE + .16))
+
+    def pose_isopulldown(self, p):
+        self._pulldown_body(raise_=(1 - p) ** 1.3)
+        at = self.swing_to(p)
+        for s, sx in (('l', 1), ('r', -1)):
+            pole = Vector((sx * (.75 - .20 * p), -.35 + .42 * p, -.6 - .25 * p))
+            self.hold(s, at + X * sx * self.MPULL_X, X * -sx, Vector((-sx * .02, -.05, 1)), pole, .8)
+
+    # --- biceps curl -----------------------------------------------------------------------------------
+
+    def build_machinecurl(self):
+        self.PREACH, self.PREACH_LEAN, self.PREACH_GRIP = 32, 9, .205
+        self._preacher_bench()
+        root, r = self._elbow_levers(self._preacher_arms(0))
+        for sx in (-1, 1):
+            self.rod(f'Lever turn {sx}', (sx * self.LEVER_X, -r, 0), (sx * .265, -r, 0), .0145, 'steel', root)
+            self.rod(f'Lever grip {sx}', (sx * .275, -r, 0), (sx * .135, -r, 0), .0175, 'rubber', root, bevel=.003)
+        self._stack_ahead()
+
+    def pose_machinecurl(self, p):
+        self._preacher_body()
+        self._turn_lever(self._preacher_arms(p))
+        self.lift('m', .30 * p)
+
+    # --- preacher curl ---------------------------------------------------------------------------------
+
+    def build_preachermachine(self):
+        self._preacher_bench()
+        root, r = self._elbow_levers(self._preacher_arms(0))
+        self.rod('Lever bar', (-self.LEVER_X, -r, 0), (self.LEVER_X, -r, 0), .0150, 'steel', root)
+        x, y = self.LEVER_X, -r * .80
+        for sx in (-1, 1):                                          # plates on pegs near the hands
+            self.rod(f'Peg {sx}', (sx * x, y, 0), (sx * (x + .175), y, 0), .022, 'steel', root, bevel=.003)
+            first = len(self.gear)
+            self.rubber_disc(f'Plate {sx}', sx * (x + .040), sx * (x + .090), .135, root)
+            self.rubber_disc(f'Small plate {sx}', sx * (x + .094), sx * (x + .134), .105, root)
+            for o, _ in self.gear[first:]:
+                o.location = (0, y, 0)
+
+    def pose_preachermachine(self, p):
+        self._preacher_body()
+        self._turn_lever(self._preacher_arms(p))
+
+    # --- triceps extension -----------------------------------------------------------------------------
+
+    def _pushing_arms(self, p):
+        """Upper arms on the pad, thumbs up, from folded to nearly straight."""
+        g = rad(self.PREACH)
+        q = -g + rad(118 - 108 * p)
+        e = Vector((0, -math.cos(q), math.sin(q)))
+        for s, sx in (('l', 1), ('r', -1)):
+            at = self.arm_to(s, self.PREACH_GRIP, Vector((sx * .03, -math.cos(g), -math.sin(g))), e, self._index_side(e))
+        return Vector((0, at.y, at.z))
+
+    def build_triextension(self):
+        self.PREACH, self.PREACH_LEAN, self.PREACH_GRIP = 26, 7, .190
+        self._preacher_bench()
+        root, r = self._elbow_levers(self._pushing_arms(0))
+        x, g = self.LEVER_X, self.PREACH_GRIP
+        for sx in (-1, 1):
+            self.rod(f'Lever turn {sx}', (sx * x, -r, -.085), (sx * g, -r, -.085), .0145, 'steel', root)
+            self.rod(f'Lever drop {sx}', (sx * x, -r, -.085), (sx * x, -r, 0), .0145, 'steel', root)
+            self.rod(f'Lever grip {sx}', (sx * g, -r, -.095), (sx * g, -r, .075), .0175, 'rubber', root, bevel=.003)
+        self._stack_ahead()
+
+    def pose_triextension(self, p):
+        self._preacher_body()
+        self._turn_lever(self._pushing_arms(p))
+        self.lift('m', .30 * p)
+
+    # --- hip thrust ------------------------------------------------------------------------------------
+
+    def build_thrustmachine(self):
+        self._thrust_shape()
+        r, top, y = .060, self.pad_top, self.edge.y
+        self.rod('Back pad', (-.30, y + .075, top - .075), (.30, y + .075, top - .075), .075, 'pad', bevel=.022)
+        ends = []
+        for p in (0, 1):
+            self._thrust_body(p)
+            ends.append(self._on_hips(r))
+        a, b = ends
+        py = y + .110                                               # the lever turns under the back pad, as far from the first as from the last place of the hips
+        z = ((b.z ** 2 - a.z ** 2) + (b.y - py) ** 2 - (a.y - py) ** 2) / (2 * (b.z - a.z))
+        self.pivot = Vector((0, py, z))
+        self.roll_r = (a - self.pivot).length
+        q, lever, x = self.pivot, self.empty('lever'), .515
+        n = -self.roll_r
+        self.rod('Hip roller', (-.235, n, 0), (.235, n, 0), r, 'pad', lever, bevel=.018)
+        self.rod('Hip axle', (-x, n, 0), (x, n, 0), .0165, 'steel', lever)
+        for sx in (-1, 1):
+            self.rod(f'Hip grip {sx}', (sx * .265, n, 0), (sx * .385, n, 0), .0185, 'rubber', lever, bevel=.003)
+            self.box(f'Lever {sx}', (.036, self.roll_r + .05, .055), (sx * x, n / 2, 0), 'frame', parent=lever, bevel=.008)
+            self.rod(f'Lever hub {sx}', (sx * (x - .030), 0, 0), (sx * (x + .035), 0, 0), .046, 'steel', lever, bevel=.006)
+            self.rod(f'Lever cap {sx}', (sx * (x + .030), 0, 0), (sx * (x + .044), 0, 0), .028, 'accent', lever, bevel=.004)
+            self.box(f'Post {sx}', (.055, .075, z + .035), (sx * (x + .062), q.y, (z + .035) / 2), 'frame', bevel=.008)
+        self.box('Post foot', (2 * x + .19, .08, .05), (0, q.y, .025), 'frame', bevel=.01)
+        self.box('Pad post', (.09, .07, top - .10), (0, y + .110, (top - .10) / 2), 'frame', bevel=.008)
+        self.tower('m', 0, 1.02, 180, 1.36)
+        foot = self.heels - .085
+        self.box('Foot plate', (.62, .42, .012), (0, foot, .006), 'rubber', bevel=.004)
+        self.base(foot - .24, 1.02, (foot - .24, .62))
+
+    def pose_thrustmachine(self, p):
+        self._thrust_body(p)
+        v = self._on_hips(.060) - self.pivot
+        a = math.atan2(v.z, -v.y)
+        self.moving['lever'].matrix_world = Matrix.Translation(self.pivot) @ Matrix.Rotation(-a, 4, 'X')
+        at = self.pivot + Vector((0, -math.cos(a), math.sin(a))) * self.roll_r
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, at + X * sx * .325, X * -sx, Vector((0, -1, -.35)), Vector((sx * 1, .3, -.35)), .5)
+        if p == 0:
+            self.roll0 = at.z
+        self.lift('m', max(at.z - getattr(self, 'roll0', at.z), 0))
+
+    # --- glute kickback --------------------------------------------------------------------------------
+
+    MACHINE_LEAN, ROLLER = 24, .315                                 # of the trunk, and how far below the hip joint the roller sits
+
+    def _machine_body(self, p):
+        self.reset()
+        b = self.rig.data.bones
+        a, c, z0 = b['calf_l'].length, b['thigh_l'].length, b['foot_l'].head_local.z + self.FLOOR
+        shin, thigh = rad(6), rad(13)
+        self.trunk((0, -a * math.sin(shin) + c * math.sin(thigh), z0 + a * math.cos(shin) + c * math.cos(thigh) - .002), self.MACHINE_LEAN)
+        self.turn('neck_01', X, -.25 * self.MACHINE_LEAN)
+        self.turn('head', X, -.30 * self.MACHINE_LEAN)
+        self.leg('r', Vector((-.085, 0, z0)), Vector((-.03, -1, 0)), 0, 4)
+        back = -58 + 72 * p                                         # of the thigh from vertical, + is behind the body
+        way = lambda q: Vector((0, math.sin(rad(q)), -math.cos(rad(q))))
+        bend = 62 - 24 * p
+        ankle = self.head('thigh_l') + way(back) * c + way(back + bend) * a + X * .010
+        self.leg('l', ankle, Vector((.03, -math.cos(rad(back)), -math.sin(rad(back)))), back + bend - 8, 3)
+        return back
+
+    FLOOR = .060                    # the standing foot is on a small platform
+
+    def build_kickmachine(self):
+        co = np.array([v.co for v in self.body.data.vertices])
+        hip = self.rig.data.bones['thigh_l'].head_local
+        z = hip.z - self.ROLLER
+        r = .052
+        behind = float(co[(abs(co[:, 2] - z) < .03) & (co[:, 0] > .02) & (co[:, 0] < .22), 1].max()) - hip.y + r - .006
+        self._machine_body(0)
+        q = self.head('thigh_l')
+        root, x = self.empty('lever'), .330
+        self.kick_pivot = Vector((0, q.y, q.z))
+        self.rod('Kick roller', (.010, behind, -self.ROLLER), (.215, behind, -self.ROLLER), r, 'pad', root, bevel=.016)
+        self.rod('Kick axle', (.0, behind, -self.ROLLER), (x, behind, -self.ROLLER), .0165, 'steel', root)
+        self.rod('Lever', (x, 0, 0), (x, behind, -self.ROLLER), .021, 'frame', root, bevel=.004)
+        self.rod('Lever hub', (x - .028, 0, 0), (x + .045, 0, 0), .046, 'steel', root, bevel=.006)
+        self.rod('Lever cap', (x + .040, 0, 0), (x + .054, 0, 0), .028, 'accent', root, bevel=.004)
+        front = -.70
+        self.tower('m', 0, front, 0, 1.62)
+        self.box('Hip beam', (.050, q.y - front, .070), (x + .070, (q.y + front) / 2, q.z), 'frame', bevel=.01)
+        self.box('Hip cross', (x + .095, .070, .070), ((x + .095) / 2, front - .02, q.z), 'frame', bevel=.01)
+        body = self.torso()                                         # a pad for the chest, sloping like the trunk
+        g = rad(self.MACHINE_LEAN)
+        u, n = Vector((0, -math.sin(g), math.cos(g))), Vector((0, -math.cos(g), -math.sin(g)))
+        rel = body - np.array(self.kick_pivot)
+        up, out = rel @ np.array(u), rel @ np.array(n)
+        off = float(out[(abs(body[:, 0]) < .13) & (up > .20) & (up < .44)].max())
+        mid = self.kick_pivot + u * .33 + n * (off + .030)
+        mid.x = 0
+        self.box('Chest pad', (.27, .075, .27), mid, 'pad', self.MACHINE_LEAN, bevel=.026)
+        self.box('Chest arm', (.06, mid.y - front, .06), (0, (mid.y - .03 + front) / 2, mid.z - .02), 'frame', bevel=.008)
+        self.stay_at = Vector((.215, mid.y - .165, mid.z - .02))
+        self.rod('Hold', (-.29, self.stay_at.y, self.stay_at.z), (.29, self.stay_at.y, self.stay_at.z), .0170, 'rubber', bevel=.003)
+        self.box('Platform', (.50, .44, self.FLOOR), (-.06, -.055, self.FLOOR / 2), 'frame', bevel=.008)
+        self.box('Floor rail', (.08, -front - .20, .055), (0, (front - .20) / 2, .0275), 'frame', bevel=.01)
+
+    def pose_kickmachine(self, p):
+        back = self._machine_body(p)
+        self.moving['lever'].matrix_world = Matrix.Translation(self.kick_pivot) @ Matrix.Rotation(rad(back), 4, 'X')
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, Vector((sx * self.stay_at.x, *self.stay_at.yz)), X * -sx, Vector((0, -1, .1)), Vector((sx * .7, .25, -1)), .8)
+        self.lift('m', .32 * p)
+
+    # --- decline chest press ---------------------------------------------------------------------------
+
+    def build_machinedecline(self):
+        self._press_seat()
+        self.back_pad(.04, .84)
+        self.seat_pad(-.34, .10)
+        self.ROW_X, self.ROW_SIDE = .265, .440
+        sh, reach, co = self.head('upperarm_l'), self.reach('l', .985), self.torso()
+        z = sh.z - .190                                             # level with the lower chest
+        front = float(co[(abs(co[:, 0]) < .20) & (abs(co[:, 2] - z) < .04), 1].min())
+        self.shrug(back=-13, up=-5, lean=-8)
+        sh, down = self.head('upperarm_l'), rad(31)                 # forward and down
+        flat = math.sqrt(reach ** 2 - (self.ROW_X - sh.x) ** 2)
+        self._low_levers(Vector((0, front - .020, z)), Vector((0, sh.y - flat * math.cos(down), sh.z - flat * math.sin(down))), across=True)
+        self.tower('m', 0, .46, 180, 1.50)
+        self.box('Pad post', (.07, .20, .06), (0, .33, .95), 'frame', bevel=.008)
+        self.base(-.40, .46, (-.30, 2 * self.ROW_SIDE + .06), (.36, 2 * self.ROW_SIDE + .06))
+
+    def pose_machinedecline(self, p):
+        self._press_seat()
+        self.shrug(back=-13 * soft(p), up=-5 * soft(p), lean=-8)
+        at, _ = self._lever_at(p)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, at + X * sx * self.ROW_X, X * -sx, Vector((0, -1, -.35)), Vector((sx * .85, .45, -.30)), .85)
+        self.lift('m', .32 * p)
+
+    # --- pullover --------------------------------------------------------------------------------------
+
+    OVER = (163, 27, 58)            # upper arms from hanging, at the start and at the end; how far the elbows are bent
+
+    def _over_arms(self, a):
+        d, e = (Vector((0, -math.sin(rad(v)), -math.cos(rad(v)))) for v in (a, a + self.OVER[2]))
+        return [self.arm_to(s, .165, d + X * sx * .06, e, X * -sx) for s, sx in (('l', 1), ('r', -1))][0]
+
+    def build_pullovermachine(self):
+        self._press_seat()
+        self.back_pad(.04, .66)
+        self.seat_pad(-.30, .10)
+        at = self._over_arms(0)
+        self.over = self.head('upperarm_l').copy()
+        v = at - self.over
+        root, out = self.empty('lever'), .355
+        for sx in (-1, 1):
+            self.rod(f'Hub {sx}', (sx * (out - .045), 0, 0), (sx * (out + .055), 0, 0), .045, 'steel', root, bevel=.006)
+            self.box(f'Arm {sx}', (.040, .055, .33), (sx * out, .045, -.150), 'frame', -14, root, bevel=.008)
+            self.rod(f'Elbow pad {sx}', (sx * .150, .098, -.285), (sx * .330, .098, -.285), .042, 'pad', root, bevel=.012)
+            self.rod(f'Strut {sx}', (sx * out, .080, -.300), (sx * .330, v.y, v.z), .0165, 'steel', root, seg=16)
+        self.rod('Hand bar', (-.340, v.y, v.z), (.340, v.y, v.z), .0165, 'rubber', root, bevel=.003)
+        z, back = self.over.z, .66
+        for sx in (-1, 1):
+            self.box(f'Arm beam {sx}', (.055, back - self.over.y + .06, .07), (sx * (out + .075), (back + self.over.y) / 2, z), 'frame', bevel=.01)
+            self.box(f'Arm post {sx}', (.055, .075, z + .035), (sx * (out + .075), back, (z + .035) / 2), 'frame', bevel=.01)
+        self.box('Arm cross', (2 * out + .15, .06, .06), (0, back, z - .20), 'frame', bevel=.01)
+        self.box('Pad post', (.07, back - .20, .06), (0, (back + .20) / 2, z - .20), 'frame', bevel=.008)
+        self.base(-.30, back, (-.24, .50), (back, 2 * out + .30))
+        self.tower('m', 0, back + .22, 0, 1.66)
+        self.pose_pullovermachine(0)
+
+    def pose_pullovermachine(self, p):
+        self._press_seat()
+        a = self.OVER[0] + (self.OVER[1] - self.OVER[0]) * p
+        self._over_arms(a)
+        self.moving['lever'].matrix_world = Matrix.Translation((0, self.over.y, self.over.z)) @ Matrix.Rotation(rad(-a), 4, 'X')
+        self.lift('m', .40 * p)
+
+    # --- shrug -----------------------------------------------------------------------------------------
+
+    def _shrug_side(self, p):
+        self._stand(2)
+        self.shrug(up=-5 + 31 * p, back=3)
+
+    def build_shrugmachine(self):
+        self.GRIP_TILT, x = 0, .300
+        spots = []
+        for p in (0, 1):
+            self._shrug_side(p)
+            sh, r = self.head('upperarm_l'), self.reach('l', .994)
+            spots.append(Vector((0, -.015, sh.z - math.sqrt(r * r - (x - sh.x) ** 2 - (sh.y + .015) ** 2))))
+        self.swing_arms(*spots, x, .395, py=1.02, upright=True)
+        self._own_plates(.095, .46, .185)
+        q = self.pivot
+        for sx in (-1, 1):
+            self.box(f'Arm post {sx}', (.055, .08, q.z + .04), (sx * .335, q.y, (q.z + .04) / 2), 'frame', bevel=.01)
+        self.box('Arm cross', (.72, .06, .06), (0, q.y, q.z - .14), 'frame', bevel=.01)
+        self.box('Foot plate', (.80, .56, .018), (0, -.06, -.009), 'frame', bevel=.004)
+        for sx in (-1, 1):
+            self.box(f'Floor side {sx}', (.06, .92, .05), (sx * .335, .64, .025), 'frame', bevel=.01)
+        self.box('Floor cross', (.80, .08, .05), (0, q.y + .10, .025), 'frame', bevel=.01)
+
+    def pose_shrugmachine(self, p):
+        self._shrug_side(p)
+        at = self.swing_to(p)
+        way = (at - self.pivot).normalized()
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, at + X * sx * self.arc_x, way, -Z, Vector((sx * .5, 1, .1)), 1.0)
+
+    # --- seated dip ------------------------------------------------------------------------------------
+
+    def _dip_seat(self, p):
+        self._press_seat()
+        self.shrug(up=6 - 11 * p, back=8 - 6 * p, lean=-8)
+
+    def build_dipmachine(self):
+        self.GRIP_TILT, x = 0, .290
+        self._dip_seat(0)
+        self.back_pad(.04, .74)
+        self.seat_pad(-.32, .10)
+        sh = self.head('upperarm_l')
+        a = Vector((0, sh.y - .055, sh.z - .235))
+        self._dip_seat(1)
+        sh, r = self.head('upperarm_l'), self.reach('l', .990)
+        b = Vector((0, sh.y - .150, 0))
+        b.z = sh.z - math.sqrt(r * r - (b.y - sh.y) ** 2 - (x - sh.x) ** 2)
+        self.swing_arms(a, b, x, .400, py=.74, upright=True)
+        q, back = self.pivot, .74
+        for sx in (-1, 1):
+            self.box(f'Arm post {sx}', (.055, .08, q.z + .05), (sx * .340, back, (q.z + .05) / 2), 'frame', bevel=.01)
+        self.box('Arm cross', (.74, .06, .06), (0, back, q.z - .13), 'frame', bevel=.01)
+        self.box('Pad post', (.07, back - .24, .06), (0, (back + .24) / 2, q.z - .13), 'frame', bevel=.008)
+        self.base(-.32, back, (-.26, .50), (back, .86))
+        self.tower('m', 0, back + .20, 0, 1.55)
+        self.pose_dipmachine(0)
+
+    def pose_dipmachine(self, p):
+        self._dip_seat(p)
+        at = self.swing_to(p)
+        way = (at - self.pivot).normalized()
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, at + X * sx * self.arc_x, way, -Z, Vector((sx * .22, 1, .10)), .8)
+        self.lift('m', .30 * p)
+
+    # --- pendulum squat --------------------------------------------------------------------------------
+
+    def build_pendulumsquat(self):
+        self._swing_machine(-27, 13, (1.02, -.05), -17, 112, .42, True)
+
+    def pose_pendulumsquat(self, p):
+        self._pose_swing(p)
+
+    # --- belt squat ------------------------------------------------------------------------------------
+
+    DECK = .15
+
+    def _on_boxes(self, p):
+        """A squat on two low boxes with a gap between them."""
+        self._squat_body(p)
+        hip = (self.head('thigh_l') + self.head('thigh_r')) / 2 + Z * self.DECK
+        self.trunk(hip, self.lean)
+        self.turn('neck_01', X, -.22 * self.lean)
+        self.turn('head', X, -.28 * self.lean)
+        t = rad(self.TOE)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.leg(s, Vector((sx * self.STANCE, 0, self.DECK + self.rig.data.bones['foot_l'].head_local.z)), Vector((sx * math.sin(t), -math.cos(t), 0)), 0, self.TOE)
+
+    def build_beltsquat(self):
+        self.STANCE, self.TOE, self.UPRIGHT, self.SQUAT_BENT = .225, 18, (4, 0), (29, 90)
+        self.bar_rest = Vector((0, -.105, 1.30))                    # upright: the load hangs from the hips
+        self._belt_ring()
+        y, h = -.045, self.DECK
+        self.tower('m', 0, -1.10, 0, 1.52)
+        for sx in (-1, 1):
+            self.box(f'Deck {sx}', (.30, .62, h - .010), (sx * .245, y - .02, (h - .010) / 2), 'frame', bevel=.012)
+            self.box(f'Deck grip {sx}', (.27, .58, .010), (sx * .245, y - .02, h - .005), 'rubber', bevel=.004)
+            self.rod(f'Hold arm {sx}', (sx * .185, -1.07, 1.10), (sx * .185, -.42, 1.12), .0150, 'steel', seg=14)
+        self.box('Floor rail', (.10, .62, .055), (0, -.72, .0275), 'frame', bevel=.01)
+        self.box('Deck tie', (.30, .56, .030), (0, y - .02, .015), 'frame', bevel=.008)
+        self.rod('Hold', (-.30, -.42, 1.12), (.30, -.42, 1.12), .0165, 'rubber', bevel=.002)
+        self.belt_hold = Vector((.235, -.42, 1.12))
+        low = Vector((0, y, .085))
+        self.rod('Pulley', low - X * .013, low + X * .013, .045, 'rubber', bevel=.004)
+        for sx in (-1, 1):
+            self.box(f'Cheek {sx}', (.010, .070, .080), low + X * sx * .022 - Z * .012, 'steel', bevel=.003)
+        self.rod('Hook', (0, 0, -.022), (0, 0, .022), .013, 'steel', self.empty('hook'), seg=14, bevel=.004)
+        self.cables = []
+        self.chains = [self.thread(f'Chain {sx}', .0058, 'steel') for sx in (-1, 1)]
+        self.columns = {'m': [low + Z * .040, self.thread('Cable m', .0050, 'cable'), None]}
+        self.pose_beltsquat(1)
+
+    def pose_beltsquat(self, p):
+        self._on_boxes(p)
+        belt = self.on_chest('pelvis')
+        self.moving['belt'].matrix_world = belt
+        rings = [belt @ v for v in self.rings]
+        mid, low = (rings[0] + rings[1]) / 2, self.columns['m'][0]
+        hook = mid + (low - mid).normalized() * .200
+        for c, v in zip(self.chains, rings):
+            self.stretch(c, v, hook)
+        m = (low - hook).to_track_quat('Z', 'Y').to_matrix().to_4x4()
+        m.translation = hook
+        self.moving['hook'].matrix_world = m
+        self.tow('m', hook)
+        self.shrug(back=-4, lean=self.lean)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, Vector((sx * self.belt_hold.x, *self.belt_hold.yz)), X * -sx, Vector((0, -1, .1)), Vector((sx * .75, .45, -.8)), .8)
+
+    # --- v-squat ---------------------------------------------------------------------------------------
+
+    def build_vsquat(self):
+        self._swing_machine(-13, 4, (.95, .20), -8, 101, .34)
+
+    def pose_vsquat(self, p):
+        self._pose_swing(p)
+
+    # --- horizontal leg press --------------------------------------------------------------------------
+
+    def _level_ankle(self, p):
+        far = self._far(100 - 88 * p)
+        g, off = rad(5), .070
+        along, over = Vector((0, -math.cos(g), math.sin(g))), Vector((0, math.sin(g), math.cos(g)))
+        return Vector((0, 0, self.seat)) + along * math.sqrt(far ** 2 - off ** 2) + over * off, along, over
+
+    def _level_body(self, p):
+        self._recline(64, .46, 10)
+        at = self._level_ankle(p)[0]
+        for s, sx in (('l', 1), ('r', -1)):
+            self.leg(s, at + X * sx * .150, Vector((sx * .22, 0, 1)), -(90 + 5))
+        return at
+
+    def build_levelpress(self):
+        self._level_body(0)
+        self.back_pad(.02, .80, wide=.34)
+        top = self.seat_pad(-.18, .10)
+        self.side_grips(-.02, top + .02, .270)
+        self.seat_top = top
+        at, along, over = self._level_ankle(0)
+        sole = self.rig.data.bones['foot_l'].head_local.z
+        o = at + along * (sole + .002) + over * .045
+        sled, tilt = self.empty('sled'), -(90 + 5)
+        self.box('Foot plate', (.62, .40, .032), o + along * .016, 'frame', tilt, sled, bevel=.010)
+        self.box('Foot grip', (.56, .34, .006), o - along * .001, 'rubber', tilt, sled, bevel=.002)
+        self.box('Plate post', (.10, .07, o.z - .14), (0, o.y - .065, (o.z + .14) / 2 - .02), 'frame', parent=sled, bevel=.010)
+        self.box('Carriage', (.44, .26, .07), (0, o.y - .07, .165), 'frame', parent=sled, bevel=.012)
+        front, near = -1.58, o.y + .16
+        for sx in (-1, 1):
+            self.rod(f'Rail {sx}', (sx * .17, near, .165), (sx * .17, front + .05, .165), .020, 'steel', bevel=.004)
+        self.box('Rail end', (.42, .05, .19), (0, near, .095), 'frame', bevel=.010)
+        self.tower('m', 0, front, 0, 1.40)
+        self.base(front, .34, (.30, .60), (near, .52))
+        q = self._behind(.52, .12)
+        self._beam('Back post', (0, .34, .05), q, .07, .07)
+
+    def pose_levelpress(self, p):
+        at = self._level_body(p)
+        self.moving['sled'].matrix_world = Matrix.Translation(at - self._level_ankle(0)[0])
+        self.hold_on()
+        self.lift('m', .38 * p)
+
+    # --- standing leg curl -----------------------------------------------------------------------------
+
+    def _one_curls(self, flex):
+        """The right leg stands on a low plate, the left thigh stays upright and only its lower leg moves."""
+        self.reset()
+        b = self.rig.data.bones
+        a, c, z0, lean = b['calf_l'].length, b['thigh_l'].length, b['foot_l'].head_local.z + .070, 13
+        shin, thigh = rad(4), rad(9)
+        self.trunk((0, -a * math.sin(shin) + c * math.sin(thigh), z0 + a * math.cos(shin) + c * math.cos(thigh) - .002), lean)
+        self.turn('neck_01', X, -.25 * lean)
+        self.turn('head', X, -.30 * lean)
+        self.leg('r', Vector((-.085, 0, z0)), Vector((-.03, -1, 0)), 0, 4)
+        way = lambda q: Vector((0, math.sin(rad(q)), -math.cos(rad(q))))
+        knee = self.head('thigh_l') + way(-3) * c + X * .008
+        ankle = knee + way(flex - 3) * a * .9995
+        self.leg('l', ankle, knee - (self.head('thigh_l') + ankle) / 2 - Y * .02, flex - 3 + 12, 3)
+        self.curl_at = knee
+        return flex - 3
+
+    def build_standingcurl(self):
+        q = rad(self._one_curls(6))
+        co, k = self.torso(), self.curl_at.copy()
+        u, n = np.array((0, math.sin(q), -math.cos(q))), np.array((0, math.cos(q), math.sin(q)))
+        v = co - np.array(k)
+        down = self.rig.data.bones['calf_l'].length - .075
+        off = float((v[(abs(v @ u - down) < .035) & (abs(v[:, 0]) < .10)] @ n).max()) + .046
+        root, x = self.empty('lever'), .215
+        self.rod('Roller', (-.085, off, -down), (.115, off, -down), .050, 'pad', root, bevel=.016)
+        self.rod('Roller axle', (-.02, off, -down), (x, off, -down), .013, 'steel', root)
+        self._beam('Lever', (x, 0, 0), (x, off, -down), .030, .045, 'frame', root)
+        self.rod('Lever hub', (x - .035, 0, 0), (x + .045, 0, 0), .046, 'steel', root, bevel=.006)
+        self.rod('Lever cap', (x + .040, 0, 0), (x + .054, 0, 0), .028, 'accent', root, bevel=.004)
+        front, z = -.72, k.z + .125
+        near = (abs(co[:, 2] - z) < .06) & (abs(co[:, 0] - k.x) < .06)
+        y = float(co[near, 1].min()) - .034
+        self.box('Thigh pad', (.21, .075, .20), (k.x, y, z), 'pad', bevel=.026)
+        self.box('Thigh arm', (.06, y - front - .02, .06), (k.x, (y + front) / 2 - .02, z), 'frame', bevel=.008)
+        self.tower('m', 0, front - .05, 0, 1.62)
+        self.box('Hub beam', (.040, k.y - front + .03, .060), (x + .075 + k.x, (k.y + front) / 2, k.z), 'frame', bevel=.01)
+        self.box('Hub cross', (x + .10 + k.x, .060, .060), ((x + .095 + k.x) / 2, front - .02, k.z), 'frame', bevel=.01)
+        self.curl_hold = Vector((.215, -.43, 1.17))
+        for sx in (-1, 1):
+            self.rod(f'Hold arm {sx}', (sx * .185, front - .02, 1.12), (sx * .185, self.curl_hold.y, self.curl_hold.z), .0130, 'steel', seg=14)
+        self.rod('Hold', (-.29, *self.curl_hold.yz), (.29, *self.curl_hold.yz), .0170, 'rubber', bevel=.003)
+        self.box('Platform', (.22, .42, .070), (-.110, -.055, .035), 'frame', bevel=.008)
+        self.box('Floor rail', (.08, -front - .20, .055), (-.10, (front - .20) / 2, .0275), 'frame', bevel=.01)
+
+    def pose_standingcurl(self, p):
+        q = self._one_curls(6 + 104 * p)
+        self.moving['lever'].matrix_world = Matrix.Translation(self.curl_at) @ Matrix.Rotation(rad(q), 4, 'X')
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, Vector((sx * self.curl_hold.x, *self.curl_hold.yz)), X * -sx, Vector((0, -1, .1)), Vector((sx * .6, .25, -1)), .8)
+        self.lift('m', .34 * p)
+
+    # --- reverse hyperextension ------------------------------------------------------------------------
+
+    def _prone_high(self, q):
+        """Belly on a high bench, the hips at its end; the legs point `q` degrees behind straight down."""
+        self.reset()
+        self.trunk((0, 0, self.hyper_high), 90)
+        self.turn('neck_01', X, -8)
+        self.turn('head', X, -10)
+        self.shrug(back=-4, up=4, lean=90)
+        b = self.rig.data.bones
+        long = (b['thigh_l'].length + b['calf_l'].length) * .994
+        way = Vector((0, math.sin(rad(q)), -math.cos(rad(q))))
+        for s, sx in (('l', 1), ('r', -1)):
+            self.leg(s, self.head(f'thigh_{s}') + way * long, Vector((sx * .05, -math.cos(rad(q)), -math.sin(rad(q)))), q + 24, 3)
+
+    def build_reversehyper(self):
+        self.hyper_high = 1.07
+        self._prone_high(0)
+        co, b, h = self.torso(), self.rig.data.bones, self.hyper_high
+        sh = self.head('upperarm_l')
+        y0, y1 = sh.y - .02, -.180                               # the thighs hang free in front of the end of the pad
+        top = float(co[(abs(co[:, 0]) < .14) & (co[:, 1] < -.045) & (co[:, 1] > sh.y + .04) & (co[:, 2] > h - .22), 2].min()) + .010
+        self.box('Bench pad', (.38, y1 - y0, .085), (0, (y0 + y1) / 2, top - .0425), 'pad', bevel=.030)
+        self.box('Bench plate', (.34, y1 - y0 - .06, .030), (0, (y0 + y1) / 2, top - .098), 'frame', bevel=.006)
+        down, x = b['thigh_l'].length + b['calf_l'].length - .075, .285
+        near = (abs(co[:, 2] - (h - down)) < .035) & (co[:, 1] > -.12)
+        off = float(co[near, 1].max()) + .046
+        root = self.empty('lever')
+        self.rod('Roller', (-.20, off, -down), (.20, off, -down), .050, 'pad', root, bevel=.016)
+        self.rod('Roller axle', (-x, off, -down), (x, off, -down), .013, 'steel', root)
+        for sx in (-1, 1):
+            self.rod(f'Hub {sx}', (sx * (x - .035), 0, 0), (sx * (x + .035), 0, 0), .044, 'steel', root, bevel=.006)
+            self.rod(f'Hub cap {sx}', (sx * (x + .030), 0, 0), (sx * (x + .044), 0, 0), .026, 'accent', root, bevel=.004)
+            self._beam(f'Lever {sx}', (sx * x, 0, 0), (sx * x, off, -down - .02), .035, .050, 'frame', root)
+            self.box(f'Post {sx}', (.055, .075, h + .02), (sx * .222, .010, (h + .02) / 2), 'frame', bevel=.010)
+            self.box(f'Front post {sx}', (.055, .070, top - .11), (sx * .185, y0 + .09, (top - .11) / 2), 'frame', bevel=.010)
+            self._beam(f'Bench beam {sx}', (sx * .222, .010, top - .15), (sx * .185, y0 + .09, top - .15), .035, .05)
+            self.box(f'Floor side {sx}', (.06, .36 - y0, .05), (sx * .222, (y0 + .32) / 2, .025), 'frame', bevel=.01)
+        self.box('Floor front', (.56, .07, .05), (0, y0 + .05, .025), 'frame', bevel=.01)
+        self.discs(root, x + .045, off * .62, -down * .62, .150)
+        self.side_grips(sh.y + .06, top - .40, .290)
+        for sx in (-1, 1):
+            self.rod(f'Grip post {sx}', (sx * .200, y0 + .09, top - .46), (sx * .290, sh.y + .10, top - .40), .012, 'steel', seg=12)
+
+    def pose_reversehyper(self, p):
+        q = -14 + 102 * p
+        self._prone_high(q)
+        self.hold_on()
+        self.moving['lever'].matrix_world = Matrix.Translation((0, 0, self.hyper_high)) @ Matrix.Rotation(rad(q), 4, 'X')
+
+    # --- glute-ham raise -------------------------------------------------------------------------------
+
+    GHR = (3, 87)
+
+    def build_gluteham(self):
+        k = self.ghr_knee = Vector((0, .06, .800))
+        self._knee_fall(self.GHR[1], k, .105, 92)
+        co = self.torso()
+        z = float(co[(co[:, 1] < k.y - .03) & (co[:, 1] > k.y - .24) & (abs(co[:, 0]) < .18), 2].min())
+        for sx in (-1, 1):
+            self.box(f'Knee pad {sx}', (.180, .270, .110), (sx * .100, k.y - .135, z - .046), 'pad', bevel=.045)
+        self.box('Pad plate', (.36, .20, .030), (0, k.y - .135, z - .112), 'frame', bevel=.008)
+        y = self.head('foot_l').y
+        sole = max(float(positions(o)[:, 1].max()) for o in self.shoes)
+        self.box('Foot plate', (.46, .030, .36), (0, sole + .016, k.z - .055), 'frame', bevel=.010)
+        self.box('Foot grip', (.42, .006, .32), (0, sole + .001, k.z - .055), 'rubber', bevel=.002)
+        on = abs(co[:, 1] - (y - .075)) < .03
+        for i, (edge, side) in enumerate(((float(co[on, 2].max()), 1), (float(co[on, 2].min()), -1))):
+            q = Vector((0, y - .075, edge + side * .040))
+            self.rod(f'Roller {i}', q - X * .20, q + X * .20, .042, 'pad', bevel=.014)
+            self.rod(f'Roller axle {i}', q - X * .225, q + X * .225, .012, 'steel')
+            for sx in (-1, 1):
+                self.box(f'Roller arm {i}{sx}', (.022, sole - q.y, .036), (sx * .222, (sole + q.y) / 2, q.z), 'frame', bevel=.006)
+        for sx in (-1, 1):
+            self._beam(f'Side beam {sx}', (sx * .205, k.y - .22, z - .135), (sx * .205, sole + .03, k.z - .215), .045, .055)
+        self.box('Front post', (.08, .08, z - .12), (0, k.y - .15, (z - .12) / 2), 'frame', bevel=.010)
+        self.box('Rear post', (.08, .08, k.z - .20), (0, sole + .02, (k.z - .20) / 2), 'frame', bevel=.010)
+        self.box('Rear cross', (.44, .06, .05), (0, sole + .02, k.z - .215), 'frame', bevel=.010)
+        self.box('Floor rail', (.08, sole + .30 - k.y, .055), (0, (sole + k.y - .14) / 2, .0275), 'frame', bevel=.010)
+        self.box('Floor front', (.62, .08, .05), (0, k.y - .20, .025), 'frame', bevel=.010)
+        self.box('Floor back', (.62, .08, .05), (0, sole + .08, .025), 'frame', bevel=.010)
+
+    def pose_gluteham(self, p):
+        lean = self.GHR[0] + (self.GHR[1] - self.GHR[0]) * p
+        self._knee_fall(lean, self.ghr_knee, .105, 92)
+        self.shrug(back=-10, lean=lean)
+        self._hands_on_ribs()
+
+    # --- torso rotation --------------------------------------------------------------------------------
+
+    MACHINE_TWIST = (12, 14, 13)
+
+    def _twist_seat(self, way):
+        self.reset()
+        self.trunk((0, 0, .54), -2)
+        for n, a in zip(('spine_01', 'spine_02', 'spine_03'), self.MACHINE_TWIST):
+            self.turn(n, Z, a * way)
+        self.feet((.150, -.40), 8, .1)
+
+    def build_torsomachine(self):
+        self._twist_seat(0)
+        co, sh = self.torso(), self.head('upperarm_l')
+        back = float(co[(abs(co[:, 0]) < .13) & (co[:, 2] > .86) & (co[:, 2] < 1.12), 1].max())
+        y0 = self.twist_y = (self.pb('spine_01').head.y + self.pb('spine_03').tail.y) / 2
+        g = self.twist_grip = Vector((.225, sh.y - .270, sh.z - .175))
+        root, top, x = self.empty('yoke'), 1.56, .400
+        rel = lambda x, y, z: (x, y - y0, z)
+        self.box('Back pad', (.30, .070, .28), rel(0, back + .031, .99), 'pad', parent=root, bevel=.026)
+        self.box('Yoke cross', (2 * x + .045, .045, .050), rel(0, back + .090, .99), 'frame', parent=root, bevel=.008)
+        self.box('Yoke column', (.055, .045, top - .99), rel(0, back + .090, (top + .99) / 2), 'frame', parent=root, bevel=.008)
+        self.box('Yoke arm', (.055, back + .112 - y0 + .03, .045), rel(0, (back + .112 + y0 - .03) / 2, top - .022), 'frame', parent=root, bevel=.008)
+        self.rod('Yoke hub', rel(0, y0, top - .050), rel(0, y0, top + .050), .040, 'steel', root, bevel=.006)
+        for sx in (-1, 1):
+            low = g.z - .125                                        # well below the forearms
+            self.box(f'Side arm {sx}', (.040, back + .090 - g.y + .02, .040), rel(sx * x, (back + .090 + g.y - .02) / 2, low), 'frame', parent=root, bevel=.008)
+            self.box(f'Side rise {sx}', (.040, .040, abs(.99 - low) + .04), rel(sx * x, back + .090, (.99 + low) / 2), 'frame', parent=root, bevel=.008)
+            self.rod(f'Side foot {sx}', rel(sx * x, g.y, low), rel(sx * g.x, g.y, low), .015, 'steel', root)
+            self.rod(f'Side grip {sx}', rel(sx * g.x, g.y, low - .012), rel(sx * g.x, g.y, g.z + .062), .0175, 'rubber', root, bevel=.003)
+        self.seat_pad(-.30, .15)
+        self.tower('m', 0, .66, 180, top + .08)
+        self.box('Top beam', (.060, .66 - y0 + .05, .055), (0, (.66 + y0 - .05) / 2, top + .075), 'frame', bevel=.008)
+        knee = self.head('calf_l')
+        for sx in (-1, 1):                                          # they hold the knees, so the hips cannot turn along
+            self.box(f'Knee pad {sx}', (.055, .160, .120), (sx * (abs(knee.x) + .088), knee.y + .035, knee.z - .010), 'pad', bevel=.022)
+            self.box(f'Knee post {sx}', (.040, .045, knee.z - .05), (sx * (abs(knee.x) + .128), knee.y + .035, (knee.z - .05) / 2 + .02), 'frame', bevel=.008)
+        self.base(knee.y - .02, .66, (knee.y + .035, 2 * abs(knee.x) + .30, True))
+
+    def pose_torsomachine(self, p):
+        way = 1 - 2 * p
+        self._twist_seat(way)
+        m = Matrix.Translation((0, self.twist_y, 0)) @ Matrix.Rotation(rad(sum(self.MACHINE_TWIST) * way), 4, 'Z')
+        self.moving['yoke'].matrix_world = m
+        r, g = m.to_3x3(), self.twist_grip
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, m @ Vector((sx * g.x, g.y - self.twist_y, g.z)), Z, r @ Vector((0, -1, .05)), r @ Vector((sx * .75, .55, -.80)), .5)
+        self.lift('m', .26 * p)

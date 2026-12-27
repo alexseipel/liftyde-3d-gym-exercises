@@ -1,6 +1,6 @@
 # From code to animation
 
-No motion in this repository was recorded or animated by hand. Every exercise is a short Python program that says where the body is at each point of a repetition. `source/` holds these programs for all 100 exercises and the scripts that turn them into the files in `data/`.
+No motion in this repository was recorded or animated by hand. Every exercise is a short Python program that says where the body is at each point of a repetition. `source/` holds these programs for all 292 exercises and the scripts that turn them into the files in `data/`.
 
 ## Build it
 
@@ -11,7 +11,7 @@ python3.13 -m venv .venv
 .venv/bin/pip install -r source/requirements.txt
 
 .venv/bin/python source/build.py barbell-squat plank     # these two
-.venv/bin/python source/build.py --all                   # the figure and all exercises, about two minutes on four cores
+.venv/bin/python source/build.py --all                   # the figure and all exercises, about six minutes on four cores
 .venv/bin/python source/build.py --all --check           # writes nothing, compares with data/
 ```
 
@@ -106,6 +106,10 @@ The world is in metres, z points up, the figure looks towards negative y and its
 ### Exercises that go round
 
 Most movements go back the way they came. Where they do not, as in walking or a burpee, `p` runs once through the whole round and `manner.py` says `round='even'`. The last pose must then be the first one again. `keys=49` in the entry gives such a movement enough key poses. For somebody who walks, `_lane` lays a mat whose lines pass below the feet; `build_carrydb` shows how.
+
+### Weights that swing
+
+A weight that is thrown cannot be posed by eye. `momentum.py` works the kettlebell swing out from gravity, the weight of every part of the body and what the joints may push. It looks for the movement that obeys those rules best and writes it to `momentum.json`, which `pose_kbswing` reads. Run `python source/momentum.py` after you have changed a rule there (needs `pip install scipy`).
 
 ### What to watch for
 

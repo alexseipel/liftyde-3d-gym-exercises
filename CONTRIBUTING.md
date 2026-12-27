@@ -1,6 +1,6 @@
 # Contributing
 
-This is meant to become a library that everybody can use and improve. Three things help most: telling us what looks wrong, fixing it, and adding exercises that are missing. Kettlebells, resistance bands and stretches have none at all yet.
+This is meant to become a library that everybody can use and improve. Three things help most: telling us what looks wrong, fixing it, and adding exercises that are missing. Stretches and mobility drills have none at all yet, and there is little with a kettlebell.
 
 ## Report something that looks wrong
 

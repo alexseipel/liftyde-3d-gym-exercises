@@ -5,7 +5,7 @@ import math
 import numpy as np
 from mathutils import Matrix, Vector
 
-from scene import DOWN_FIRST, UP_FIRST, X, Y, Z, positions, rad, rounded, soft, update
+from scene import DOWN_FIRST, flow, MAT, positions, rad, rounded, soft, sphere, swing, UP_FIRST, update, X, Y, Z
 
 EXERCISES = {
     'squat': dict(id='barbell-squat', name='Squat', equipment='Barbell', working=['quads', 'glutes'], helping=['inner thighs', 'hamstrings', 'outer hips', 'lower back'],
@@ -50,6 +50,68 @@ EXERCISES = {
         beats=UP_FIRST, az=58, el=13, at=(0, -.14, .74), dist=9.0, lens=92),
     'skullcrusher': dict(id='barbell-skullcrusher', name='Skullcrusher', equipment='Barbell', working=['triceps'], helping=[],
         beats=DOWN_FIRST, az=62, el=14, at=(0, .18, .66), dist=9.4, lens=94),
+    'barlunge': dict(id='barbell-lunge', name='Lunge', equipment='Barbell', working=['quads', 'glutes'], helping=['inner thighs'],
+        beats=DOWN_FIRST, az=58, el=8, at=(0, -.36, .9), dist=9.6, lens=95),
+    'stiffleg': dict(id='barbell-stiff-leg-deadlift', name='Stiff-leg deadlift', equipment='Barbell', working=['hamstrings', 'glutes', 'lower back'], helping=['inner thighs', 'traps', 'forearms'],
+        beats=UP_FIRST, az=112, el=10, at=(0, .06, .84), dist=9.2, lens=95),
+    'bulgarianbar': dict(id='barbell-bulgarian-split-squat', name='Bulgarian split squat', equipment='Barbell', working=['quads', 'glutes'], helping=['inner thighs'],
+        beats=DOWN_FIRST, az=56, el=9, at=(0, .2, .86), dist=9.6, lens=95),
+    'reversebar': dict(id='barbell-reverse-lunge', name='Reverse lunge', equipment='Barbell', working=['quads', 'glutes'], helping=['inner thighs'],
+        beats=DOWN_FIRST, az=58, el=8, at=(0, .3, .9), dist=9.6, lens=95),
+    'barshrug': dict(id='barbell-shrug', name='Shrug', equipment='Barbell', working=['traps'], helping=['forearms'],
+        beats=UP_FIRST, az=146, el=9, at=(0, -.02, .92), dist=9.2, lens=95),
+    'widebench': dict(id='barbell-wide-grip-bench-press', name='Wide-grip bench press', equipment='Barbell', working=['chest'], helping=['front delts', 'triceps'],
+        beats=DOWN_FIRST, az=44, el=15, at=(0, .1, .72), dist=10.4, lens=92),
+    'pausebench': dict(id='barbell-pause-bench-press', name='Pause bench press', equipment='Barbell', working=['chest'], helping=['front delts', 'triceps'],
+        beats=[(2.0, 1), (1.5, 1), (1.0, 0), (.48, 0)], az=44, el=15, at=(0, .1, .72), dist=10.4, lens=92),
+    'barfloorpress': dict(id='barbell-floor-press', name='Floor press', equipment='Barbell', working=['chest'], helping=['front delts', 'triceps'],
+        beats=DOWN_FIRST, az=48, el=17, at=(0, .06, .38), dist=9.8, lens=92),
+    'seatedpress': dict(id='barbell-seated-overhead-press', name='Seated overhead press', equipment='Barbell', working=['front delts'], helping=['side delts', 'triceps'],
+        beats=UP_FIRST, az=34, el=10, at=(0, .08, .98), dist=11.4, lens=88),
+    'pushpress': dict(id='barbell-push-press', name='Push press', equipment='Barbell', working=['front delts'], helping=['side delts', 'triceps', 'quads'],
+        beats=UP_FIRST, az=56, el=8, at=(0, 0, 1.06), dist=11.6, lens=88),
+    'landmine': dict(id='landmine-press', name='Landmine press', equipment='Barbell', working=['front delts'], helping=['chest', 'triceps'],
+        beats=UP_FIRST, az=40, el=10, at=(.1, -.5, .92), dist=10.8, lens=90),
+    'rackpull': dict(id='barbell-rack-pull', name='Rack pull', equipment='Barbell', working=['glutes', 'lower back', 'traps'], helping=['hamstrings', 'forearms'],
+        beats=UP_FIRST, az=134, el=10, at=(0, -.12, .92), dist=10.6, lens=92),
+    'reversecurl': dict(id='barbell-reverse-curl', name='Reverse curl', equipment='Barbell', working=['biceps', 'forearms'], helping=[],
+        beats=UP_FIRST, az=40, el=7, at=(0, -.05, .92), dist=9.6, lens=90),
+    'pausesquat': dict(id='barbell-pause-squat', name='Pause squat', equipment='Barbell', working=['quads', 'glutes'], helping=['inner thighs', 'hamstrings', 'outer hips', 'lower back'],
+        beats=[(2.0, 1), (2.0, 1), (1.2, 0), (.48, 0)], az=42, el=8, at=(0, 0, .92), dist=10.4, lens=90),
+    'behindneck': dict(id='barbell-behind-the-neck-press', name='Behind-the-neck press', equipment='Barbell', working=['front delts', 'side delts'], helping=['triceps'],
+        beats=UP_FIRST, az=40, el=9, at=(0, .06, 1.06), dist=11.4, lens=90),
+    'barfrontraise': dict(id='barbell-front-raise', name='Front raise', equipment='Barbell', working=['front delts'], helping=[],
+        beats=UP_FIRST, az=50, el=8, at=(0, -.1, .94), dist=9.6, lens=90),
+    'dragcurl': dict(id='barbell-drag-curl', name='Drag curl', equipment='Barbell', working=['biceps'], helping=['forearms'],
+        beats=UP_FIRST, az=56, el=8, at=(0, 0, .92), dist=9.8, lens=92),
+    'jmpress': dict(id='barbell-jm-press', name='JM press', equipment='Barbell', working=['triceps'], helping=['chest', 'front delts'],
+        beats=DOWN_FIRST, az=66, el=15, at=(0, .16, .66), dist=10.0, lens=90),
+    'overheadbar': dict(id='barbell-overhead-triceps-extension', name='Overhead triceps extension', equipment='Barbell', working=['triceps'], helping=[],
+        beats=UP_FIRST, az=118, el=10, at=(0, .1, .94), dist=10.6, lens=90),
+    'barwrist': dict(id='barbell-wrist-curl', name='Wrist curl', equipment='Barbell', working=['forearms'], helping=[],
+        beats=UP_FIRST, az=60, el=17, at=(0, -.1, .62), dist=9.4, lens=90),
+    'sealrow': dict(id='barbell-seal-row', name='Seal row', equipment='Barbell', working=['lats', 'upper back'], helping=['biceps', 'rear delts'],
+        beats=UP_FIRST, az=126, el=15, at=(0, -.02, .6), dist=10.2, lens=92),
+    'meadows': dict(id='barbell-meadows-row', name='Meadows row', equipment='Barbell', working=['lats', 'upper back'], helping=['biceps', 'rear delts'],
+        beats=UP_FIRST, az=128, el=15, at=(.7, -.04, .62), dist=13.0, lens=92),
+    'boxsquat': dict(id='barbell-box-squat', name='Box squat', equipment='Barbell', working=['quads', 'glutes'], helping=['hamstrings', 'inner thighs', 'lower back'],
+        beats=[(2.0, 1), (.7, 1), (1.1, 0), (.48, 0)], az=58, el=9, at=(0, .06, .92), dist=10.6, lens=90),
+    'zercher': dict(id='barbell-zercher-squat', name='Zercher squat', equipment='Barbell', working=['quads', 'glutes'], helping=['abs', 'upper back', 'inner thighs'],
+        beats=DOWN_FIRST, az=48, el=8, at=(0, -.02, .9), dist=10.2, lens=90),
+    'overheadsquat': dict(id='barbell-overhead-squat', name='Overhead squat', equipment='Barbell', working=['quads', 'glutes'], helping=['front delts', 'upper back', 'abs', 'inner thighs'],
+        beats=DOWN_FIRST, az=42, el=7, at=(0, 0, 1.12), dist=13.0, lens=90),
+    'barcalf': dict(id='barbell-standing-calf-raise', name='Standing calf raise', equipment='Barbell', working=['calves'], helping=[],
+        beats=UP_FIRST, az=140, el=8, at=(0, 0, 1.0), dist=11.4, lens=92),
+    'stepupbar': dict(id='barbell-step-up', name='Step-up', equipment='Barbell', working=['quads', 'glutes'], helping=['inner thighs', 'hamstrings'],
+        beats=UP_FIRST, az=58, el=8, at=(0, .12, 1.08), dist=12.0, lens=90),
+    'barbridge': dict(id='barbell-glute-bridge', name='Glute bridge', equipment='Barbell', working=['glutes'], helping=['hamstrings'],
+        beats=UP_FIRST, az=72, el=14, at=(0, .06, .26), dist=8.8, lens=95),
+    'carrytrap': dict(id='trap-bar-farmers-walk', name="Farmer's walk", equipment='Trap bar', working=['forearms', 'traps'], helping=['abs', 'obliques', 'glutes'],
+        beats=[(1.2, 1), (0, 1), (1.2, 0), (0, 0)], az=46, el=10, at=(0, 0, .88), dist=11.2, lens=95, keys=49),
+    'thruster': dict(id='barbell-thruster', name='Thruster', equipment='Barbell', working=['quads', 'front delts'], helping=['glutes', 'triceps', 'side delts', 'abs'],
+        beats=[(1.65, 1), (.32, 1), (2.05, 0), (.28, 0)], az=50, el=8, at=(0, 0, 1.1), dist=13.0, lens=90, keys=25),
+    'powerclean': dict(id='barbell-power-clean', name='Power clean', equipment='Barbell', working=['glutes', 'hamstrings', 'quads', 'traps'], helping=['lower back', 'front delts', 'calves', 'upper back'],
+        beats=[(1.2, 1), (0, 1), (1.2, 0), (0, 0)], az=36, el=8, at=(0, 0, .92), dist=12.4, lens=95, keys=49),
 }
 
 
@@ -66,7 +128,10 @@ class Barbell:
 
     def build_squat(self):
         self.barbell()
-        # The bar rests on the upper traps: just behind the neck, on the skin.
+        self.build_squat_rest()
+
+    def build_squat_rest(self):
+        """The bar rests on the upper traps: just behind the neck, on the skin."""
         self.reset()
         co = positions(self.body)
         z = self.sc['shelf']                                     # each figure says where its shelf is
@@ -397,18 +462,7 @@ class Barbell:
 
     def ball(self, name, at, r, mat, parent=None):
         """Closes the corner between two rods."""
-        def build(bm):                                              # by hand: Blender's own sphere lists its faces in another order every time
-            n, m = 16, 10
-            rows = [[bm.verts.new(Vector(at) + r * Vector((math.sin(math.pi * j / m) * math.cos(2 * math.pi * i / n), math.sin(math.pi * j / m) * math.sin(2 * math.pi * i / n),
-                                                           math.cos(math.pi * j / m)))) for i in range(n)] for j in range(1, m)]
-            top, low = bm.verts.new(Vector(at) + Z * r), bm.verts.new(Vector(at) - Z * r)
-            for i in range(n):
-                k = (i + 1) % n
-                bm.faces.new((top, rows[0][i], rows[0][k]))
-                bm.faces.new((low, rows[-1][k], rows[-1][i]))
-                for a, b in zip(rows, rows[1:]):
-                    bm.faces.new((a[i], b[i], b[k], a[k]))
-        return self.part(name, mat, parent, build)
+        return self.part(name, mat, parent, lambda bm: sphere(bm, at, r))
 
     def _curl_arms(self, flex, half, tilt=0.0, ahead=.13):
         """Elbows at the sides, forearms `flex` degrees up from hanging. `tilt` turns the thumbs up by that much."""
@@ -963,3 +1017,742 @@ class Barbell:
         for s, sx in (('l', 1), ('r', -1)):
             at = self.arm_to(s, .200, lie(tilt) + X * sx * .05, lie(bent), X * -sx)
         self.moving['bar'].matrix_world = Matrix.Translation((0, at.y, at.z))
+
+    # --- lunge -----------------------------------------------------------------------------------------
+
+    def build_barlunge(self):
+        self.build_squat()
+        self._shoe_side()
+
+    def pose_barlunge(self, p):
+        self._lunge_body(p)
+        self._carry_bar()
+
+    # --- stiff-leg deadlift ----------------------------------------------------------------------------
+
+    # Nearly straight legs all the way: the hips go back until the trunk is level. That far down the bar does not reach the
+    # floor with 45 cm plates, so it starts from low blocks, as StrengthLog advises for everybody who cannot reach it.
+    STIFF = [(26, 95, 38), (20, 80, 30), (17, 64, 21), (14, 47, 13), (11, 30, 9), (8, 16, 8), (4, 5, 7)]
+
+    def build_stiffleg(self):
+        self.barbell()
+        self._straight(self.STIFF, self.HANG_GRIP)
+        top = self._pull(0).z - .2255
+        for sx in (-1, 1):
+            self.box(f'Block {sx}', (.26, .46, top), (sx * .72, self.BAR_LINE, top / 2), 'frame', bevel=.012)
+
+    def pose_stiffleg(self, p):
+        self.pose_rdl(p)
+
+    # --- bulgarian split squat -------------------------------------------------------------------------
+
+    SPLIT_LINE = .120               # the bar goes straight up and down here, most of the load on the front foot
+
+    def build_bulgarianbar(self):
+        self.build_squat()
+        self._bench_behind()
+
+    def pose_bulgarianbar(self, p):
+        self._split_body(p, (-3, 21), self.SPLIT_LINE)
+        self._carry_bar()
+
+    # --- reverse lunge ---------------------------------------------------------------------------------
+
+    def build_reversebar(self):
+        self.build_squat()
+        self._shoe_side()
+
+    def pose_reversebar(self, p):
+        self._reverse_body(p)
+        self._carry_bar()
+
+    # --- shrug -----------------------------------------------------------------------------------------
+
+    def build_barshrug(self):
+        self.barbell()
+        self.shrug_y = 0
+        high = [self._shrug_body(p) for p in (0, 1)]
+        co = self.torso()
+        front = (abs(co[:, 0]) < .30) & (co[:, 2] > high[0] - .03) & (co[:, 2] < high[1] + .03)
+        self.shrug_y = float(co[front, 1].min()) - .0142 - .005     # close to the thighs all the way
+
+    # --- wide-grip bench press -------------------------------------------------------------------------
+
+    def build_widebench(self):
+        self.BENCH_GRIP, self.TOUCH = .405, .150                    # 81 cm from hand to hand, about 1.7 times the shoulders
+        self.build_bench()
+
+    def pose_widebench(self, p):
+        self.pose_bench(p)
+
+    # --- pause bench press -----------------------------------------------------------------------------
+
+    def build_pausebench(self):
+        self.build_bench()
+
+    def pose_pausebench(self, p):
+        self.pose_bench(p)
+
+    # --- floor press -----------------------------------------------------------------------------------
+
+    def _floor_press_body(self):
+        self._floor_body(self.flat, (0, 0, 0), self.nod)
+        self._feet_flat(.150, -.47)
+        self.shrug(back=8, lean=-90)
+
+    def build_barfloorpress(self):
+        self.barbell()
+        self._lie_down()
+        self.exercise_mat(-.82, 1.02)
+        self.BENCH_GRIP = .330
+        self._floor_press_body()
+        sh = self.head('upperarm_l')
+        self.y_low, self.y_top = sh.y - .150, sh.y - .030
+        lo, hi = MAT + .20, sh.z + .40                              # down until the upper arms rest on the floor
+        for _ in range(14):
+            self.z_low = (lo + hi) / 2
+            self._floor_press_body()
+            self._bench_hand('l', 1, Vector((0, self.y_low, self.z_low)), 1)
+            lo, hi = (self.z_low, hi) if self.pb('upperarm_l').tail.z < MAT + .044 else (lo, self.z_low)
+        self.z_top = self._press_height(self._floor_press_body, self.y_top, sh.z)
+        self._hooks()
+
+    def pose_barfloorpress(self, p):
+        self._floor_press_body()
+        self._press_bar(p, 1.4)
+
+    # --- seated overhead press -------------------------------------------------------------------------
+
+    def build_seatedpress(self):
+        self.BENCH = 84
+        self.barbell(big=.180, small=0)
+        self._incline_bench()
+        self.z_low = self.head('clavicle_l').z + .040               # down to the upper chest
+        self.y_low = self._seat_front(self.z_low) - .0142 - .012
+        self.y_top = self.head('upperarm_l').y - .020
+        self.z_top = self._seat_top(self.y_top)
+        self.brow = self.head('head').z + .13
+        hooks = self.y_top + .215                                   # the rack stands behind the bench
+        for sx in (-1, 1):
+            h = self.z_top - .04
+            self.box(f'Upright {sx}', (.05, .06, h), (sx * .535, hooks + .035, h / 2), 'frame', bevel=.008)
+            self.box(f'Hook {sx}', (.05, .085, .022), (sx * .535, hooks - .02, h - .05), 'accent', bevel=.005)
+            self.box(f'Hook lip {sx}', (.05, .018, .05), (sx * .535, hooks - .062, h - .035), 'accent', bevel=.005)
+            self.box(f'Upright foot {sx}', (.07, .80, .05), (sx * .535, hooks + .02, .025), 'frame', bevel=.01)
+        self.box('Upright cross', (1.02, .06, .05), (0, hooks + .30, .026), 'frame', bevel=.01)
+
+    def pose_seatedpress(self, p):
+        z = self.z_low + (self.z_top - self.z_low) * p
+        past = soft((z - self.brow + .10) / (self.z_top - self.brow + .04))         # straight up past the face, then over the shoulders
+        self._seat_body(7 * (1 - past))
+        self.shrug(up=2 + 18 * soft((p - .30) / .70), lean=self.BENCH - 90)
+        at = Vector((0, self.y_low + (self.y_top - self.y_low) * past, z))
+        self.moving['bar'].matrix_world = Matrix.Translation(at)
+        for s, sx in (('l', 1), ('r', -1)):
+            self._press_hand(s, sx, at, p)
+
+    # --- push press ------------------------------------------------------------------------------------
+
+    DIP, DRIVE = 20, .34            # how far the shins tip in the dip, and where the legs are straight again
+
+    def build_pushpress(self):
+        self.build_press()
+        self._press_body(0, 0)
+        self.stand = self.head('clavicle_l').copy()
+
+    def _drive_dip(self, k):
+        """Knees forward, the hips straight down between the heels: k from 0 to 1."""
+        legs = self.legs
+        if k:
+            y = legs(4, -3, .160, 14).y
+            shin, lo, hi = 4 + self.DIP * k, -3.0, 60.0
+            for _ in range(24):
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if legs(shin, mid, .160, 14).y < y else (lo, mid)
+            self.legs = lambda *_: legs(shin, lo, .160, 14)
+        return legs
+
+    def pose_pushpress(self, p):
+        dip = math.sin(math.pi * p / self.DRIVE) ** 2 if p < self.DRIVE else 0
+        q = max(p - self.DRIVE * .72, 0) / (1 - self.DRIVE * .72)   # the bar leaves the shoulders while the legs still push
+        q = q * q * (3 - 2 * q) * .35 + q * .65
+        z = self.z_low + (self.z_top - self.z_low) * q
+        past = soft((z - self.brow + .06) / (self.z_top - self.brow))
+        legs = self._drive_dip(dip)
+        self._press_body(past, soft((q - .30) / .70), soft(q / .34))
+        self.legs = legs
+        at = Vector((0, self.y_low + (self.y_top - self.y_low) * past, z))
+        if q < .2:                                                  # it rides on the shoulders
+            at.z += (self.head('clavicle_l').z - self.stand.z) * (1 - soft(q / .2))
+        self.moving['bar'].matrix_world = Matrix.Translation(at)
+        for s, sx in (('l', 1), ('r', -1)):
+            self._press_hand(s, sx, at, q)
+
+    # --- landmine press --------------------------------------------------------------------------------
+
+    MINE = 1.98                     # from the joint on the floor to the hand
+
+    def _mine_body(self, p):
+        self.split_stance(-.30, .28, 9 + 3 * p, .885)
+        self.turn('neck_01', X, -3)
+        self.turn('head', X, -5)
+        self.turn('clavicle_l', Z, 8 - 24 * soft(p))                # the shoulder blade goes forward with the arm
+        self.turn('clavicle_l', Y, -12 * soft(p))
+
+    def build_landmine(self):
+        self._mine_body(0)
+        sh = self.head('upperarm_l')
+        x, z = sh.x + .030, sh.z - .010
+        self.mine = Vector((x, sh.y - .200 - math.sqrt(self.MINE ** 2 - (z - .070) ** 2), .070))
+        first = math.atan2(z - .070, sh.y - .200 - self.mine.y)
+        self._mine_body(1)
+        sh, far = self.head('upperarm_l'), self.reach('l', .985)
+        lo, hi = first, first + rad(40)
+        for _ in range(20):                                         # up until the arm is straight
+            mid = (lo + hi) / 2
+            at = self.mine + Vector((0, math.cos(mid), math.sin(mid))) * self.MINE
+            lo, hi = (mid, hi) if (at - sh).length < far else (lo, mid)
+        self.mine_a = (first, lo)
+        bar, r = self.empty('bar'), self.MINE
+        self.rod('Bar', (0, 0, 0), (0, r - .36, 0), .0142, 'steel', bar)
+        self.rod('Sleeve', (0, r - .36, 0), (0, r + .065, 0), .025, 'steel', bar, bevel=.002)
+        self.rod('Collar', (0, r - .375, 0), (0, r - .345, 0), .037, 'steel', bar, bevel=.004)
+        first = len(self.gear)
+        self.rubber_disc('Plate', .024, .084, .180, bar)
+        self.rod('Clip', (.087, 0, 0), (.113, 0, 0), .036, 'accent', bar, bevel=.004)
+        for o, _ in self.gear[first:]:
+            o.matrix_local = Matrix.Translation((0, r - .375, 0)) @ Matrix.Rotation(rad(90), 4, 'Z')
+        q = self.mine
+        self.box('Base', (.34, .34, .022), (q.x, q.y - .02, .011), 'frame', bevel=.006)
+        self.rod('Joint', (q.x, q.y, .02), (q.x, q.y, q.z + .022), .030, 'steel', bevel=.004)
+        self.rod('Joint sleeve', (0, 0, 0), (0, .17, 0), .031, 'frame', bar, bevel=.004)
+
+    def pose_landmine(self, p):
+        self._mine_body(p)
+        a = self.mine_a[0] + (self.mine_a[1] - self.mine_a[0]) * p
+        way = Vector((0, math.cos(a), math.sin(a)))
+        self.moving['bar'].matrix_world = Matrix.Translation(self.mine) @ Matrix.Rotation(a, 4, 'X')
+        self.hold('l', self.mine + way * self.MINE, way, Vector((0, -way.z, way.y)), swing((.45, .30, -1), (.60, .05, -1), p), .75)
+        self._hands_on_hips('r')
+
+    # --- rack pull -------------------------------------------------------------------------------------
+
+    KNEE_UP = [(25, 61, 10), (21, 53, 20), (17, 38, 15), (11, 21, 9), (4, 5, 7)]    # the deadlift from the knees up
+
+    def build_rackpull(self):
+        self.barbell()
+        self._straight(self.KNEE_UP, self.HANG_GRIP)
+        z, y = self._pull(0).z - .0142, self.BAR_LINE
+        for sx in (-1, 1):                                          # the bar starts on two pins
+            self.box(f'Rack post {sx}', (.06, .07, 1.90), (sx * .545, y - .52, .95), 'frame', bevel=.008)
+            self.box(f'Rack arm {sx}', (.055, .66, .06), (sx * .545, y - .20, z - .030), 'frame', bevel=.008)
+            self.box(f'Rack stop {sx}', (.055, .025, .10), (sx * .545, y + .118, z - .010), 'accent', bevel=.005)
+            self.box(f'Rack foot {sx}', (.07, 1.05, .05), (sx * .545, y - .24, .025), 'frame', bevel=.01)
+        self.box('Rack top', (1.03, .06, .06), (0, y - .52, 1.87), 'frame', bevel=.01)
+        self.box('Rack cross', (1.03, .06, .05), (0, y - .72, .026), 'frame', bevel=.01)
+
+    def pose_rackpull(self, p):
+        self.pose_rdl(p)
+
+    # --- reverse curl ----------------------------------------------------------------------------------
+
+    def build_reversecurl(self):
+        self.barbell(.150, 0)
+
+    def pose_reversecurl(self, p):
+        self._stand(-1)
+        self.shrug(back=5)
+        q = rad(27 + 91 * p)
+        for s, sx in (('l', 1), ('r', -1)):
+            at = self.arm_to(s, .225, Vector((sx * .13, -.17, -1)), Vector((0, -math.sin(q), -math.cos(q))), X * -sx)
+        self.moving['bar'].matrix_world = Matrix.Translation((0, at.y, at.z))
+
+    # --- pause squat -----------------------------------------------------------------------------------
+
+    def build_pausesquat(self):
+        self.build_squat()
+
+    def pose_pausesquat(self, p):
+        self.pose_squat(p)
+
+    # --- behind-the-neck press -------------------------------------------------------------------------
+
+    NECK_GRIP = .400
+
+    def _neck_body(self, p):
+        self._seat_body(-9 * (1 - soft(p * 1.6)))                   # the head makes a little room
+        self.shrug(up=2 + 18 * soft((p - .30) / .70), back=9 * (1 - p), lean=self.BENCH - 90)
+
+    def _neck_hand(self, s, sx, z, p):
+        at = Vector((sx * self.NECK_GRIP, self.neck_y, z))
+        self.hold(s, at, X * -sx, Vector((0, .04, 1)), self.under(s, at, Z), .5)
+
+    def build_behindneck(self):
+        self.BENCH = 86
+        self.barbell(big=.180, small=0)
+        self._incline_bench()
+        self._neck_body(0)
+        co, head = self.torso(), self.head('head')
+        z = head.z + .055                                           # level with the ears
+        near = (abs(co[:, 0]) < .12) & (co[:, 2] > z - .05) & (co[:, 2] < z + .16)
+        self.neck_y = float(co[near, 1].max()) + .0142 + .012
+        lo, hi = head.z + .2, head.z + .7
+        for _ in range(12):
+            mid = (lo + hi) / 2
+            self._neck_body(1)
+            self._neck_hand('l', 1, mid, 1)
+            u, l = self.pb('upperarm_l'), self.pb('lowerarm_l')
+            lo, hi = (mid, hi) if math.degrees((u.tail - u.head).angle(l.tail - l.head)) > 8 else (lo, mid)
+        self.neck_z = z, lo
+        hooks, h = self.neck_y + .115, z + .10                      # the rack stands behind the bar
+        for sx in (-1, 1):
+            self.box(f'Upright {sx}', (.05, .06, h), (sx * .555, hooks + .035, h / 2), 'frame', bevel=.008)
+            self.box(f'Hook {sx}', (.05, .085, .022), (sx * .555, hooks - .02, h - .05), 'accent', bevel=.005)
+            self.box(f'Hook lip {sx}', (.05, .018, .05), (sx * .555, hooks - .062, h - .035), 'accent', bevel=.005)
+            self.box(f'Upright foot {sx}', (.07, .90, .05), (sx * .555, hooks + .02, .025), 'frame', bevel=.01)
+        self.box('Upright cross', (1.06, .06, .05), (0, hooks + .36, .026), 'frame', bevel=.01)
+
+    def pose_behindneck(self, p):
+        self._neck_body(p)
+        z = self.neck_z[0] + (self.neck_z[1] - self.neck_z[0]) * p
+        self.moving['bar'].matrix_world = Matrix.Translation((0, self.neck_y, z))
+        for s, sx in (('l', 1), ('r', -1)):
+            self._neck_hand(s, sx, z, p)
+
+    # --- front raise -----------------------------------------------------------------------------------
+
+    def build_barfrontraise(self):
+        self.barbell(.115, 0)
+
+    def pose_barfrontraise(self, p):
+        self._stand(-2)
+        self.shrug(up=11 * soft(p * 1.1 - .1), back=3)
+        a, bend = rad(20 + 69 * p), rad(11)
+        for s, sx in (('l', 1), ('r', -1)):
+            d = Vector((sx * .04, -math.sin(a), -math.cos(a)))
+            fwd = Vector((0, -math.cos(a), math.sin(a)))
+            at = self.arm_to(s, .215, d, d * math.cos(bend) + fwd * math.sin(bend), X * -sx)
+        self.moving['bar'].matrix_world = Matrix.Translation((0, at.y, at.z))
+
+    # --- drag curl -------------------------------------------------------------------------------------
+
+    def build_dragcurl(self):
+        self.barbell(.150, 0)
+        self._stand(0)
+        co = self.torso()
+        co = co[abs(co[:, 0]) < .20]
+        z = self.head('upperarm_l').z
+        r = self.reach('l', .992)
+        low, high = z - math.sqrt(r * r - .19 ** 2), z - .20
+        self.drag = []
+        for i in range(13):                                         # along the thighs and the belly, never through them
+            h = low + (high - low) * i / 12
+            self.drag.append(Vector((0, float(co[abs(co[:, 2] - h) < .035, 1].min()) - .0142 - .015, h)))
+        for _ in range(3):
+            y = [v.y for v in self.drag]
+            for i in range(1, 12):
+                self.drag[i].y = min(y[i], (y[i - 1] + y[i] + y[i + 1]) / 3)
+
+    def pose_dragcurl(self, p):
+        self._stand(0)
+        self.shrug(back=4 + 8 * p)
+        i = min(int(p * 12), 11)
+        at = self.drag[i].lerp(self.drag[i + 1], p * 12 - i)
+        self.moving['bar'].matrix_world = Matrix.Translation(at)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, at + X * sx * .235, X * sx, Vector((0, -.3, -1 + 1.2 * p)), Vector((sx * .10, 1, -.25)), .92)
+
+    # --- jm press --------------------------------------------------------------------------------------
+
+    def build_jmpress(self):
+        self.build_skullcrusher()
+
+    def pose_jmpress(self, p):
+        self._bench_body()
+        tilt = 2 - 50 * p                                           # the elbows go toward the feet and stay up
+        bent = tilt + 8 + 129 * p
+        lie = lambda a: Vector((0, math.sin(rad(a)), math.cos(rad(a))))
+        for s, sx in (('l', 1), ('r', -1)):
+            at = self.arm_to(s, .200, lie(tilt) + X * sx * (.05 + .16 * p), lie(bent), X * -sx)
+        self.moving['bar'].matrix_world = Matrix.Translation((0, at.y, at.z))
+
+    # --- overhead triceps extension --------------------------------------------------------------------
+
+    def build_overheadbar(self):
+        self._bench_end()
+        self.barbell(.150, 0)
+
+    def pose_overheadbar(self, p):
+        self._on_bench(0)
+        self.turn('head', X, 3)
+        self.shrug(up=16)
+        flex = 112 - 104 * p
+        for s, sx in (('l', 1), ('r', -1)):
+            d = Vector((sx * (.16 - .10 * p), -.16 + .06 * p, 1))   # the elbows point forward and stay up
+            e = Matrix.Rotation(rad(-flex), 3, 'X') @ Vector((0, d.y, d.z)).normalized()
+            at = self.arm_to(s, .175, d, e, X * -sx)
+        self.moving['bar'].matrix_world = Matrix.Translation((0, at.y, at.z))
+
+    # --- wrist curl ------------------------------------------------------------------------------------
+
+    def build_barwrist(self):
+        self.barbell(.110, 0)
+        self._build_wrist()
+
+    def pose_barwrist(self, p):
+        self._wrist_body(self.wrist_lean)
+        for s in 'lr':
+            at = self._wrist_hand(s, True, -48 + 88 * p)
+        self.moving['bar'].matrix_world = Matrix.Translation((0, at.y, at.z))
+
+    # --- seal row --------------------------------------------------------------------------------------
+
+    SEAL = .860                     # top of the high bench
+
+    def _seal_body(self, p):
+        self.reset()
+        self.trunk((0, .30, self.seal_hip), 90)
+        self.turn('neck_01', X, -4)
+        self.turn('head', X, -6)
+        self.shrug(back=-8 + 27 * soft(p), lean=90)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.leg(s, Vector((sx * .115, 1.130, self.seal_hip - .010)), Vector((sx * .1, 0, -1)), 74)
+
+    def build_sealrow(self):
+        self.barbell(.185, 0)
+        self.seal_hip = self.SEAL + .10
+        self._seal_body(0)
+        co = self.torso()
+        on = (abs(co[:, 0]) < .12) & (co[:, 1] < .40) & (co[:, 1] > self.head('upperarm_l').y)
+        self.seal_hip += self.SEAL + .004 - float(co[on, 2].min())
+        self._seal_body(0)
+        sh, r = self.head('upperarm_l'), self.reach('l', .990)
+        self.seal_y = sh.y + .115                                   # under the lower chest
+        y0, y1 = sh.y - .02, .96
+        self.box('Bench pad', (.28, y1 - y0, .060), (0, (y0 + y1) / 2, self.SEAL - .030), 'pad', bevel=.024)
+        self.box('Rail', (.06, y1 - y0 - .10, .045), (0, (y0 + y1) / 2, self.SEAL - .082), 'frame', bevel=.008)
+        for i, y in enumerate((.20, y1 - .14)):
+            self.box(f'Post {i}', (.06, .06, self.SEAL - .10), (0, y, (self.SEAL - .10) / 2), 'frame', bevel=.008)
+            self.box(f'Foot {i}', (.62, .07, .05), (0, y, .025), 'frame', bevel=.01)
+        self.box('Floor rail', (.06, y1 - .34, .05), (0, (.20 + y1 - .14) / 2, .025), 'frame', bevel=.01)
+        half = self.SEAL_GRIP
+        low = sh.z - math.sqrt(r * r - (self.seal_y - sh.y) ** 2 - (half - sh.x) ** 2)
+        self.seal_z = (low, self.SEAL - .105 - .0142 - .004)        # until the bar touches the bench
+
+    SEAL_GRIP = .330
+
+    def pose_sealrow(self, p):
+        self._seal_body(p)
+        at = Vector((0, self.seal_y, self.seal_z[0] + (self.seal_z[1] - self.seal_z[0]) * p))
+        self.moving['bar'].matrix_world = Matrix.Translation(at)
+        for s, sx in (('l', 1), ('r', -1)):
+            self._hang(s, sx, at, self.SEAL_GRIP, Vector((sx * (.50 + .30 * p), .50 - .10 * p, .75)))
+
+    # --- meadows row -----------------------------------------------------------------------------------
+
+    def _forearm_on_thigh(self, s):
+        """The free forearm lies across the thigh just above the knee."""
+        sx = 1 if s == 'l' else -1
+        hip, knee, sh = self.head('thigh_' + s), self.head('calf_' + s), self.head('upperarm_' + s)
+        u = (knee - hip).normalized()
+        n = (Z - u * u.z).normalized()
+        long = self.pb('upperarm_' + s).bone.length
+        spots = [hip + u * k + n * .112 + X * sx * .030 for k in np.linspace(.25, .40, 31)]
+        elbow = min(spots, key=lambda q: abs((q - sh).length - long))
+        self.arm(s, elbow - sh, Vector((-sx * 1, -.42, -.16)), Vector((-sx * .3, -.5, 1)), False)
+
+    def _meadows_body(self, p):
+        self._row_stance(70, (0, .14, .765), -.34, .54, p)
+
+    def build_meadows(self):
+        self._meadows_body(0)
+        sh, r = self.head('upperarm_l'), self.reach('l', .992)
+        x, y = sh.x + .050, sh.y + .020
+        low = Vector((x, y, sh.z - math.sqrt(r * r - (x - sh.x) ** 2 - (y - sh.y) ** 2)))
+        self.mine = Vector((x + math.sqrt(2.02 ** 2 - (low.z - .06) ** 2), y, .060))
+        first = math.asin((low.z - .06) / 2.02)
+        self.meadow = (first, first + rad(9.8))
+        bar = self.empty('bar')                                     # along -X from the joint on the floor
+        self.rod('Bar', (0, 0, 0), (-1.60, 0, 0), .0142, 'steel', bar)
+        self.rod('Sleeve', (-1.60, 0, 0), (-2.085, 0, 0), .025, 'steel', bar, bevel=.002)
+        self.rod('Collar', (-1.585, 0, 0), (-1.615, 0, 0), .037, 'steel', bar, bevel=.004)
+        for i in range(2):
+            self.rubber_disc(f'Plate {i}', -1.677 - .056 * i, -1.625 - .056 * i, .170, bar)
+        self.rod('Clip', (-1.738, 0, 0), (-1.764, 0, 0), .036, 'accent', bar, bevel=.004)
+        q = self.mine
+        self.box('Base', (.34, .34, .022), (q.x + .02, q.y, .011), 'frame', bevel=.006)
+        self.rod('Joint', (q.x, q.y, .02), (q.x, q.y, q.z + .022), .030, 'steel', bevel=.004)
+        self.rod('Joint sleeve', (0, 0, 0), (-.17, 0, 0), .031, 'frame', bar, bevel=.004)
+
+    def pose_meadows(self, p):
+        self._meadows_body(p)
+        a = self.meadow[0] + (self.meadow[1] - self.meadow[0]) * p
+        way = Vector((-math.cos(a), 0, math.sin(a)))
+        self.moving['bar'].matrix_world = Matrix.Translation(self.mine) @ Matrix.Rotation(a, 4, 'Y')
+        self.hold('l', self.mine + way * 2.02, way, -Z, Vector((.45 + .45 * p, .75, .15 + .45 * p)), .9)
+        self._forearm_on_thigh('r')
+
+    # --- box squat -------------------------------------------------------------------------------------
+
+    def build_boxsquat(self):
+        self.build_squat()
+        self.SQUAT_BENT, self.STANCE = (19, 92), .205               # the hips go further back, the shins stay steeper
+        self._squat_body(1)
+        co = self.torso()
+        seat = co[(co[:, 1] > .10) & (abs(co[:, 0]) < .20)]
+        low = seat[seat[:, 2].argmin()]
+        top, y = float(low[2]) + .008, float(low[1])
+        self.box('Box', (.50, .40, top - .040), (0, y + .110, (top - .040) / 2), 'frame', bevel=.012)
+        self.box('Box top', (.48, .38, .040), (0, y + .110, top - .020), 'pad', bevel=.012)
+
+    def pose_boxsquat(self, p):
+        self._bar_on_back(*self._squat_body(p))
+
+    # --- zercher squat ---------------------------------------------------------------------------------
+
+    def _zercher_arm(self, s, r):
+        """The bar lies in the bend of the elbow, the fists stay high in front of the chest."""
+        sx = 1 if s == 'l' else -1
+        self.arm(s, r @ Vector((sx * .12, self.fore, -1)), r @ Vector((-sx * .26, -.62, 1)), r @ Vector((sx, .55, 0)), False)
+        sh, el, ha = self.head(f'upperarm_{s}'), self.head(f'lowerarm_{s}'), self.head(f'hand_{s}')
+        return el + ((sh - el).normalized() + (ha - el).normalized()).normalized() * .098
+
+    def build_zercher(self):
+        bar = self.barbell()
+        self.rod('Bar pad', (-.30, 0, 0), (.30, 0, 0), .029, 'rubber', bar, bevel=.006)
+        self.UPRIGHT, self.fore = (1, 3), -.40
+        for _ in range(24):                                         # as close to the body as the padded bar allows
+            self.reset()
+            at = self._zercher_arm('l', Matrix.Identity(3))
+            co = self.torso()
+            co = co[(abs(co[:, 0]) < .20) & (abs(co[:, 2] - at.z) < .032)]
+            if at.y < float(co[:, 1].min()) - .031:
+                break
+            self.fore -= .04
+        self.bar_rest = Vector((0, at.y, at.z))
+        self.balance = Vector((0, at.y * .55, 1.28))                # body and bar together stay over the feet
+        self.line = self._squat_body(0)[0].y
+
+    def pose_zercher(self, p):
+        at, r = self._squat_body(p)
+        hip = (self.head('thigh_l') + self.head('thigh_r')) / 2
+        self.trunk(hip + Y * (self.line - at.y), self.lean)         # the bar goes straight down, the body makes room for it
+        self.feet((self.STANCE, 0), self.TOE)
+        at.y = self.line
+        self.moving['bar'].matrix_world = Matrix.Translation(at)
+        for s in 'lr':
+            self._zercher_arm(s, r)
+
+    # --- overhead squat --------------------------------------------------------------------------------
+
+    def build_overheadsquat(self):
+        self.barbell()
+        self.reset()
+        self.shrug(up=14, back=4)
+        sh = self.head('upperarm_l')
+        self.bar_rest = Vector((0, sh.y, sh.z))
+        self.balance = Vector((0, sh.y - .015, sh.z))               # the shoulders stay below the bar
+        self.UPRIGHT, self.STANCE = (3, 1), .200
+
+    def pose_overheadsquat(self, p):
+        self._squat_body(p)
+        self.shrug(up=14, back=4 + 6 * p, lean=self.lean)
+        sh, r, half = self.head('upperarm_l'), self.reach('l', .992), .560
+        at = Vector((0, self.MIDFOOT, 0))
+        at.z = sh.z + math.sqrt(r * r - (half - sh.x) ** 2 - (at.y - sh.y) ** 2)
+        self.moving['bar'].matrix_world = Matrix.Translation(at)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, at + X * sx * half, X * -sx, Vector((0, .42, 1)), Vector((sx * .2, 1, -.35)), .55)
+
+    # --- standing calf raise ---------------------------------------------------------------------------
+
+    def build_barcalf(self):
+        self.build_squat()
+        self._step()
+
+    def pose_barcalf(self, p):
+        self._calf_body(-15 + 54 * p, -.045, 5)               # body and bar over the balls of the feet
+        self._carry_bar()
+
+    # --- step-up ---------------------------------------------------------------------------------------
+
+    def build_stepupbar(self):
+        h = self.BOX
+        self.build_squat()
+        self.box('Box', (.62, .42, h - .022), (0, -.105, (h - .022) / 2), 'frame', bevel=.012)
+        self.box('Box top', (.60, .40, .024), (0, -.105, h - .012), 'rubber', bevel=.008)
+        self._shoe_side()
+
+    def pose_stepupbar(self, p):
+        self._stepup_body(p)
+        self._carry_bar()
+
+    # --- glute bridge ----------------------------------------------------------------------------------
+
+    def build_barbridge(self):
+        self.build_glutebridge()
+        bar = self.barbell(.170, .120)
+        self.rod('Bar pad', (-.21, 0, 0), (.21, 0, 0), .046, 'rubber', bar, bevel=.01)
+
+    def pose_barbridge(self, p):
+        self._bridge_body(p, float(np.interp(p, np.linspace(0, 1, 7), self.nods)))
+        self._feet_flat(.150, self.heels, .10)
+        at = self._on_hips(.046)
+        self.moving['bar'].matrix_world = Matrix.Translation(at)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, at + X * sx * .36, X * -sx, Vector((0, -1, -.10)), Vector((sx * 1, .2, .10)), .5)
+
+    # --- farmer's walk ---------------------------------------------------------------------------------
+
+    def build_carrytrap(self):
+        self._hex_bar(self.empty('bar'))
+        self._lane(self._walked(.215), -.66, .50)
+
+    def pose_carrytrap(self, p):
+        self._walk(p, .215)
+        self.shrug(back=5, lean=2)
+        mid, r = (self.head('upperarm_l') + self.head('upperarm_r')) / 2, self.reach('l')
+        at = Vector((mid.x, mid.y - .012, mid.z - math.sqrt(r * r - .012 ** 2 - (self.TRAP_GRIP - self.rig.data.bones['upperarm_l'].head_local.x) ** 2)))
+        self.moving['bar'].matrix_world = Matrix.Translation(at)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.hold(s, at + X * sx * self.TRAP_GRIP, -Y, -Z, Vector((sx * .6, 1, .1)), 1.0)
+
+    # --- thruster --------------------------------------------------------------------------------------
+
+    def build_thruster(self):
+        self.build_press()
+        self.STANCE, self.TOE, self.UPRIGHT, self.SQUAT_BENT = .175, 16, (3, 0), (30, 92)
+        self._press_body(0, 0)
+        self.rack = self.on_chest().inverted() @ Vector((0, self.y_low - .004, self.z_low))
+        self.bar_rest = Vector((0, self.y_low, self.z_low))
+        self.y_line = self.y_low + .040                             # a little further back than for a press alone, because of the squat
+        self._squat_body(0)
+        self.up_hip, self.up_lean = (self.head('thigh_l') + self.head('thigh_r')) / 2, self.lean
+
+    DRIVEN = .56                    # up to here the legs work, the bar leaves the shoulders a little earlier
+
+    def _thrust_up(self, depth, k, up, shift=0.0):
+        """Between the deep squat and the press: the chest stays up below the bar."""
+        self._squat_body(depth)
+        hip, lean = (self.head('thigh_l') + self.head('thigh_r')) / 2, self.lean
+        stand = 1 - depth
+        mix = lambda rack, top: rack * (1 - k) + top * k
+        lean = lean + (mix(-4.5, 2.0) - self.up_lean) * stand - 3 * depth
+        self.trunk(hip + Y * (mix(-.026, .004) * stand + shift), lean)
+        for n, rack, top, low in (('spine_02', -1.8, .5, -3), ('spine_03', -2.4, .8, -4), ('neck_01', -4, 5, -7), ('head', 6, -4, -3)):
+            self.turn(n, X, mix(rack, top) * stand + low * depth)
+        self.feet((self.STANCE, 0), self.TOE)
+        self.shrug(up=3 + 21 * up)
+
+    def pose_thruster(self, p):
+        depth = 1 - soft(p / self.DRIVEN) if p < self.DRIVEN else 0
+        q = max(p - self.DRIVEN * .80, 0) / (1 - self.DRIVEN * .80)
+        q = q * q * (3 - 2 * q) * .35 + q * .65
+        z = self.z_low + (self.z_top - self.z_low) * q
+        past = soft((z - self.brow + .06) / (self.z_top - self.brow))
+        up, shift = soft((q - .30) / .70), 0.0
+        for _ in range(3):                                          # on the shoulders the bar keeps its line
+            self._thrust_up(depth, past, up, shift)
+            rack = self.on_chest() @ self.rack
+            shift += (self.y_line - rack.y) * (1 - past)
+        on = 1 - soft(q / .2)
+        at = Vector((0, self.y_line + (self.y_top - self.y_line) * past, z + (rack.z - self.z_low) * on))
+        self.moving['bar'].matrix_world = Matrix.Translation(at)
+        for s, sx in (('l', 1), ('r', -1)):
+            self._press_hand(s, sx, at, q)
+
+    # --- power clean -----------------------------------------------------------------------------------
+
+    CLEAN = 4.6                     # seconds for one round
+    PULL_TIMES = (0, .12, .80, 1.06)
+
+    def build_powerclean(self):
+        self.HIP_WIDE, self.HIP_TOE = .150, 12
+        self.build_deadlift()
+        self.STANCE, self.TOE, self.UPRIGHT, self.SQUAT_BENT = .150, 12, (4, 1), (32, 92)
+        self._press_body(0, 0)
+        co = self.torso()
+        z = self.head('clavicle_l').z + .042
+        near = (abs(co[:, 0]) < .20) & (abs(co[:, 2] - z) < .016)
+        self.bar_rest = Vector((0, float(co[near, 1].min()) - .0142 - .008, z))
+        self.rack = self.on_chest().inverted() @ self.bar_rest
+        self._squat_body(0)
+        self.up_hip, self.up_lean = (self.head('thigh_l') + self.head('thigh_r')) / 2, self.lean
+        at = self._pull(1)
+        self.hang_z = at.z
+        self._clean_body(1.44)
+        self.caught = self.on_chest() @ self.rack
+        # The bar is thrown: once it moves it never slows down before it flies. So the pull runs through its poses at the pace the bar needs.
+        t = np.linspace(0, self.HANG, 60)
+        z = np.maximum.accumulate([self._hung(x).z + 1e-6 * i for i, x in enumerate(t)])
+        up = z - z[0]
+        last = up[-1] - .17                                         # from here on the hips throw it
+        first = np.sqrt(2 * 1.2 * np.minimum(up, .19))
+        v = np.where(up < last, first, np.sqrt(first[-1] ** 2 + (1.9 ** 2 - first[-1] ** 2) * np.clip((up - last) / .17, 0, 1)))
+        took = np.r_[0, np.cumsum(np.diff(up) * 2 / (v[1:] + v[:-1] + 1e-3))]
+        self.clean_times = self.HANG - took[-1] + took, t
+
+    def _clean_body(self, t):
+        """From the floor to standing as in the deadlift, then on the toes, below the bar and up again."""
+        q = flow(t, self.PULL_TIMES + (3.18, 4.25, self.CLEAN), (0, 0, .80, 1, 1, 0, 0), {2: 1.02, 3: 0})
+        m = flow(t, (0, 1.14, 1.42, 2.70, 3.14, self.CLEAN), (0, 0, 1, 1, 0, 0))          # 0 bar hanging, 1 on the shoulders
+        depth = flow(t, (0, 1.12, 1.44, 1.60, 2.30, 3.00, 3.12, 3.3, self.CLEAN), (0, 0, .34, .40, 0, 0, .07, 0, 0))
+        tip = flow(t, (0, .98, 1.12, 1.20, 1.34, self.CLEAN), (0, 0, 32, 28, 0, 0))
+        self._pull(q)
+        hip, lean = (self.head('thigh_l') + self.head('thigh_r')) / 2, self.pull['lean'](q)
+        self._squat_body(depth)
+        low, tilt = (self.head('thigh_l') + self.head('thigh_r')) / 2, self.lean
+        way = self._rolled(tip)
+        stretch = soft((t - 1.0) / .12) * (1 - soft((t - 1.18) / .16))
+        hip = hip.lerp(low, m) + way * .9 + Vector((0, -.045, 0)) * stretch + Vector((0, self.sway - .065 * m, 0))       # with a bar on the shoulders over the middle of the feet, not over the heels
+        lean = lean + (tilt - 3 - lean) * m - 11 * stretch
+        z0 = self.rig.data.bones['foot_l'].head_local.z
+        feet = {s: (Vector((0, 0, z0)) + way, tip, tip) for s in 'lr'}
+        back = -2.5 * m * (1 - depth)
+        self._whole(hip, lean, feet, (0, back, back * 1.4), (-.11 - .1 * m, -.15 - .1 * m), half=.150)
+        self.shrug(up=20 * stretch + 8 * m, back=4 * (1 - m) - 8 * m, lean=lean)
+
+    HANG = 1.06                     # until here the arms are long
+    sway = 0                        # who throws the trunk back brings the hips forward, or both would leave the feet
+
+    def _hung(self, t):
+        """The body at this time of the pull, and where the bar hangs from its long arms."""
+        self._clean_body(t)
+        sh, r, y = self.head('upperarm_l'), self.reach('l'), self.BAR_LINE
+        return Vector((0, y, sh.z - math.sqrt(r * r - (y - sh.y) ** 2 - (self.HANG_GRIP - sh.x) ** 2)))
+
+    def pose_powerclean(self, p):
+        t, hang = p * self.CLEAN, self.HANG
+        self.sway = flow(t, (0, .30, .76, 1.10, 1.40, 1.80, 2.90, 3.25, 3.72, 4.15, self.CLEAN), (0, 0, .045, -.035, -.030, 0, 0, -.030, .045, 0, 0))
+        if t < hang:
+            t = float(np.interp(t, *self.clean_times))
+        self._clean_body(t)
+        chest = self.on_chest() @ self.rack
+        if t <= hang or t >= 3.18:                                  # long arms: the bar hangs where they end
+            sh, r, y, co = self.head('upperarm_l'), self.reach('l'), self.BAR_LINE, self.torso()
+            low = lambda y: sh.z - math.sqrt(r * r - (y - sh.y) ** 2 - (self.HANG_GRIP - sh.x) ** 2)
+            near = (abs(co[:, 0]) < .24) & (abs(co[:, 2] - low(y)) < .045)
+            if near.any():                                          # it brushes the thighs, but does not go through them
+                y = min(y, float(co[near, 1].min()) - .0142 - .012 * (soft((t - hang + .25) / .25) if t <= hang else 1 - soft((t - 3.18) / .25)))
+            at = Vector((0, y, low(y)))
+        else:
+            z = flow(t, (hang, 1.44, 2.72, 3.18), (self.hang_z, self.caught.z, self.caught.z, self.hang_z), {0: 1.9, 1: 0})
+            on = soft((t - 1.38) / .10) * (1 - soft((t - 2.44) / .34))
+            z += (chest.z - z) * on
+            y = self.BAR_LINE + (chest.y - self.BAR_LINE) * soft((t - 1.10) / .30) * (1 - soft((t - 2.58) / .50))
+            y -= .040 * math.sin(math.pi * min(max((t - 2.36) / .62, 0), 1))      # room for the fists on their way back under the elbows
+            co = self.torso()
+            near = (abs(co[:, 0]) < .24) & (abs(co[:, 2] - z) < .045)
+            if near.any():                                          # close to the body, but past it
+                y += (min(y, float(co[near, 1].min()) - .0142 - .012) - y) * (1 - on)
+            at = Vector((0, y, z))
+        self.moving['bar'].matrix_world = Matrix.Translation(at)
+        # How far the hands have turned round the bar, and where the elbows point: up and out, out, then under the bar to the front.
+        turned = (0, 1.04, 1.15, 1.265, 1.38, 1.50, 1.63, 1.78, 2.34, 2.49, 2.65, 2.79, 2.92, 3.04, 3.16, self.CLEAN)
+        a = rad(flow(t, turned, (0, 0, 12, 38, 74, 114, 154, 188, 188, 154, 114, 74, 38, 12, 0, 0)))
+        to = ((.10, .12, -.27), (.10, .12, -.27), (.16, .10, -.22), (.20, .10, -.18), (.20, .07, -.19), (.18, -.02, -.22), (.14, -.13, -.21), (.09, -.24, -.14))
+        elbow = [flow(t, turned, [q[k] for q in to + to[::-1]]) for k in range(3)]                       # seen from the shoulder
+        for s, sx in (('l', 1), ('r', -1)):
+            up = Vector((0, -math.sin(a), -math.cos(a)))
+            grip = at + X * sx * self.HANG_GRIP
+            self.hold(s, grip, X * -sx, up, Vector((sx * elbow[0], *elbow[1:])) - (grip - up * .07 - self.head(f'upperarm_{s}')) / 2, .5)
