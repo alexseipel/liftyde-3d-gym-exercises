@@ -81,7 +81,7 @@ void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); vUV = p; gl_Posit
 
 const COMMON = HEAD + `
 uniform vec3 uEye, uRight, uUp, uForward, uGround, uAccent, uBody; uniform float uDark, uMirrored, uHeight; uniform int uLook;
-const vec3 COBALT = vec3(.145,.212,.878), CHALK = vec3(.949,.945,.925), INK = vec3(.086,.086,.114);
+const vec3 COBALT = vec3(.114,.251,.784), CHALK = vec3(.961,.945,.914), INK = vec3(.078,.094,.137);
 vec3 tone(vec3 light, vec3 dark){ return mix(light, dark, uDark); }
 vec3 pale(float k){ return mix(vec3(1.), uAccent, k); }              // the colour of the working muscles, thinned with white
 vec3 shaded(vec3 c){ return .8*pow(c, vec3(1.4)); }                  // the same colour on the side without light
@@ -102,7 +102,7 @@ vec3 contour(vec3 n, float facing, float working, float helping){
   float s = key(n), swell = .0035*sin(vPosition.x*13.+uTime*.9) + .0035*sin(vPosition.y*11.-uTime*.7);
   float tide = vPosition.z + swell - uTide, px = max(fwidth(tide), 1e-5), wet = clamp(.5-tide/px, 0., 1.), light = smoothstep(.12, .98, s);
   float bright = lines((vPosition.z+swell)/uSpacing, mix(.12, .66, light*light)), ink = lines((vPosition.z+swell)/uSpacing, mix(.62, .05, smoothstep(.25, .95, s)));
-  vec3 above = tone(mix(vec3(.985,.982,.97), vec3(.42,.45,.66), ink), mix(vec3(.105,.12,.27), vec3(.76,.80,1.), bright*.95));
+  vec3 above = tone(mix(vec3(.985,.982,.97), vec3(.42,.45,.66), ink), mix(vec3(.095,.135,.27), vec3(.75,.81,1.), bright*.95));
   vec3 below = tone(mix(COBALT, vec3(.86,.88,1.), bright*.85), mix(COBALT*.80, vec3(.80,.84,1.), bright*.92));
   vec3 c = mix(above, below, wet);
   c = mix(c*uBody, mix(tone(.96*pale(.5), .70*pale(.75)), tone(pale(.16), pale(.45)), bright*.8), helping);
@@ -145,7 +145,7 @@ void main(){
 
 export const HULL_FRAGMENT = COMMON + `
 out vec4 color;
-void main(){ color = vec4(uLook == 0 ? tone(vec3(.13,.135,.19), vec3(.043,.047,.098)) : tone(INK, CHALK), 1.); }`;
+void main(){ color = vec4(uLook == 0 ? tone(vec3(.122,.143,.213), vec3(.051,.059,.082)) : tone(INK, CHALK), 1.); }`;
 
 export const FLOOR_FRAGMENT = COMMON + `
 in vec2 vUV; uniform vec4 uFeet; uniform float uTan, uAspect, uTime; out vec4 color;
@@ -159,5 +159,5 @@ void main(){
   color.rgb *= 1.-.28*min(under, 1.);
   if(uLook == 1) return;
   float r = length(p-.5*(uFeet.xy+uFeet.zw)), hit = min(1., wave(r, mod(uTime, 3.)) + wave(r, mod(uTime+1.5, 3.)));
-  color.rgb = mix(color.rgb, tone(mix(COBALT, INK, .1), vec3(.40,.46,.98)), lines(r/.075-hit*.35, .09+.45*hit)*smoothstep(2.1, .5, r)*(.34+.66*hit));
+  color.rgb = mix(color.rgb, tone(mix(COBALT, INK, .1), vec3(.36,.50,.96)), lines(r/.075-hit*.35, .09+.45*hit)*smoothstep(2.1, .5, r)*(.34+.66*hit));
 }`;

@@ -3,8 +3,8 @@ import { Player } from '../src/player.js';
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), canvas = $('canvas');
 const COLOURS = {       // what can be painted, with a few suggestions each. The first one is what you get.
-  ground: ['Background', { Blue: '#2536e0', Light: '#f2f1ec', Dark: '#0b0c19' }],
-  accent: ['Working muscles', { Orange: '#ff5b3a', Yellow: '#ffc21a', Green: '#25c26e', Pink: '#ff4f9a' }],
+  ground: ['Background', { Blue: '#1d40c8', Light: '#f5f1e9', Dark: '#0d0f15' }],
+  accent: ['Working muscles', { Orange: '#ff653f', Yellow: '#ffc21a', Green: '#25c26e', Pink: '#ff4f9a' }],
   body: ['Body', { White: '#ffffff', Sand: '#edbd97', Brown: '#9a6446', Steel: '#a9bbdd' }],
 };
 const colours = {}, snippet = $('snippet').textContent;
@@ -91,7 +91,7 @@ function paint(what, colour) {
   if (what === 'accent') stage.style.setProperty('--orange', colour);
   if (what === 'ground') {
     const l = light(colour);
-    stage.style.setProperty('--ground', colour); stage.style.setProperty('--on', l < 0.22 ? '#ffffff' : '#16161d');
+    stage.style.setProperty('--ground', colour); stage.style.setProperty('--on', l < 0.22 ? '#ffffff' : '#141823');
     if (player) player.dark = l < 0.03;
   }
   if (!player) return;

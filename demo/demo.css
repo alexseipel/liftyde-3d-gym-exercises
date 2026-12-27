@@ -1,6 +1,6 @@
 @font-face{font-family:Anybody;src:url(fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
 @font-face{font-family:"Instrument Sans";src:url(fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
-:root{color-scheme:light dark;--page:light-dark(#f2f1ec,#0b0c19);--ink:light-dark(#16161d,#f2f1ec);--panel:light-dark(#e4e2da,#1d1e2e);--orange:#ff5b3a;--gutter:max(5vw,16px)}
+:root{color-scheme:light dark;--page:light-dark(#f5f1e9,#0d0f15);--ink:light-dark(#141823,#f5f1e9);--panel:light-dark(#e7e2d7,#1c202b);--orange:#ff653f;--gutter:max(5vw,16px)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -12,7 +12,7 @@ button{font:inherit;font-weight:600;color:inherit;border:0;cursor:pointer;min-he
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 
 /* The stage. Its colours belong to the ground the visitor picks, not to the light or dark theme. */
-#stage{--ground:#2536e0;--on:#fff;--veil:color-mix(in srgb,var(--on) 18%,transparent);--panel-ground:color-mix(in srgb,var(--on) 14%,var(--ground));position:relative;height:100vh;height:100svh;min-height:680px;max-height:1100px;background:var(--ground);color:var(--on);overflow:hidden;display:grid;grid-template:auto 1fr auto auto auto/minmax(0,1fr) auto;padding:18px var(--gutter) 0;column-gap:24px}
+#stage{--ground:#1d40c8;--on:#fff;--veil:color-mix(in srgb,var(--on) 18%,transparent);--panel-ground:color-mix(in srgb,var(--on) 14%,var(--ground));position:relative;height:100vh;height:100svh;min-height:680px;max-height:1100px;background:var(--ground);color:var(--on);overflow:hidden;display:grid;grid-template:auto 1fr auto auto auto/minmax(0,1fr) auto;padding:18px var(--gutter) 0;column-gap:24px}
 canvas,#poster{position:absolute;left:0;top:0;width:100%;height:calc(100% - 212px)}
 canvas{cursor:grab;opacity:0;transition:opacity .3s}
 .poster #poster{background:url(poster.webp) center/contain no-repeat}
@@ -76,7 +76,7 @@ nav a:hover{text-decoration:underline}
 #nothing{grid-column:1/-1;display:grid;align-content:center;font-weight:600}
 #nothing[hidden]{display:none}
 #strip button:hover{background:color-mix(in srgb,var(--on) 28%,transparent)}
-#strip button[aria-pressed=true]:not([hidden]){background:#0b0c19;color:#fff;box-shadow:0 0 0 2px var(--on) inset}
+#strip button[aria-pressed=true]:not([hidden]){background:#0d0f15;color:#fff;box-shadow:0 0 0 2px var(--on) inset}
 
 main>*{padding-inline:var(--gutter)}
 main,footer>*{max-width:1400px;margin-inline:auto}
@@ -84,8 +84,8 @@ main h2{margin-bottom:18px}
 main p{max-width:56ch}
 p+p{margin-top:.8em}
 .use{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px 64px;align-items:center;padding-block:clamp(44px,7vw,96px)}
-.code{position:relative;background:#16161d;color:#f2f1ec;border-radius:24px}
-.code button{position:absolute;right:12px;top:12px;background:#33343f;border-radius:22px;padding:0 18px}
+.code{position:relative;background:#141823;color:#f5f1e9;border-radius:24px}
+.code button{position:absolute;right:12px;top:12px;background:#323742;border-radius:22px;padding:0 18px}
 pre{margin:0;overflow-x:auto;padding:68px 26px 28px;font:15px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .join{padding-top:clamp(52px,8vw,110px)}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px}
@@ -98,10 +98,10 @@ dd{margin-top:10px;max-width:26ch}
 .notice p{max-width:76ch}
 h3{font-size:21px;line-height:1.25;margin-bottom:8px}
 .credit{background:var(--panel);border-radius:14px;padding:12px 16px;width:fit-content;font-weight:600}
-footer{background:var(--orange);color:#16161d;padding:clamp(48px,7vw,96px) var(--gutter)}
+footer{background:var(--orange);color:#141823;padding:clamp(48px,7vw,96px) var(--gutter)}
 footer h2{font-size:clamp(44px,7vw,96px);line-height:.92;font-stretch:50%}
 footer p{margin-block:16px 26px;font-size:20px}
-.big{display:block;width:fit-content;margin-inline:0;background:#16161d;color:#fff;border-radius:28px;padding:14px 28px;font-weight:700;text-decoration:none}
+.big{display:block;width:fit-content;margin-inline:0;background:#141823;color:#fff;border-radius:28px;padding:14px 28px;font-weight:700;text-decoration:none}
 footer .big{margin-inline:max(0px,calc((100% - 1400px)/2))}
 
 @media(max-width:860px){

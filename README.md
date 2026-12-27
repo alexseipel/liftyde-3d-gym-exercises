@@ -39,8 +39,8 @@ player.seek(0.5);
 |---|---|---|
 | `look` | `'mirror'` | `'mirror'`, `'outline'` or `'contour'` |
 | `dark` | `false` | Colours for a dark page |
-| `ground` | `#f2f1ec`, dark `#0b0c19` | Background as `#rrggbb` |
-| `accent` | `#ff5b3a` | Colour of the working muscles. The helping ones get a paler shade of it |
+| `ground` | `#f5f1e9`, dark `#0d0f15` | Background as `#rrggbb` |
+| `accent` | `#ff653f` | Colour of the working muscles. The helping ones get a paler shade of it |
 | `body` | `#ffffff` | Colour of the rest of the body |
 | `speed` | `1` | |
 | `zoom` | `1` | Above 1 is closer |

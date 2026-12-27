@@ -8,7 +8,7 @@ import { createMotion } from './motion.js';
 import { BODY_VERTEX, BODY_FRAGMENT, GEAR_VERTEX, GEAR_FRAGMENT, HULL_FRAGMENT, SCREEN_VERTEX, FLOOR_FRAGMENT } from './shaders.js';
 
 export const LOOKS = ['mirror', 'outline', 'contour'];
-const GROUND = { light: '#f2f1ec', dark: '#0b0c19' };
+const GROUND = { light: '#f5f1e9', dark: '#0d0f15' };
 const MATERIALS = { // colour in the light and in the dark room, and how far light may change it
   steel: [[0.56, 0.57, 0.63], [0.60, 0.615, 0.68], 0.45], rubber: [[0.086, 0.086, 0.114], [0.17, 0.175, 0.23], 0.45],
   pad: [[0.20, 0.205, 0.265], [0.235, 0.245, 0.325], 0.4], frame: [[0.45, 0.46, 0.53], [0.33, 0.345, 0.43], 0.35],
@@ -67,7 +67,7 @@ export class Figure {
    * azimuth, elevation: degrees added to the exercise's own camera · zoom: above 1 is closer
    * tide: height of the blue in the contour look, 0 to 1 · time: seconds, moves its rings and waves
    */
-  draw({ u = 0, look = 'mirror', dark = false, ground = dark ? GROUND.dark : GROUND.light, accent = '#ff5b3a', body = '#ffffff', azimuth = 0, elevation = 0, zoom = 1, tide = 0.5, time = 0 } = {}) {
+  draw({ u = 0, look = 'mirror', dark = false, ground = dark ? GROUND.dark : GROUND.light, accent = '#ff653f', body = '#ffffff', azimuth = 0, elevation = 0, zoom = 1, tide = 0.5, time = 0 } = {}) {
     const { gl, canvas, current, programs: P } = this, w = canvas.width, h = canvas.height;
     if (!current || !w || !h) return;
     const { exercise: e, motion } = current;
