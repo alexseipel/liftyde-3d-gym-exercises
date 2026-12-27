@@ -1,0 +1,75 @@
+import { Player } from '../src/player.js';
+
+const $ = (id) => document.getElementById(id);
+const stage = $('stage'), canvas = $('canvas');
+const GROUNDS = { blue: ['#2536e0', 'Blue', false], light: ['#f2f1ec', 'Light', false], dark: ['#0b0c19', 'Dark', true] };
+const LOOKS = { mirror: 'Mirror', outline: 'Outline', contour: 'Contour' };
+const ICONS = { pause: '<svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>', play: '<svg viewBox="0 0 20 20"><path d="M4 1.5 18 10 4 18.5z"/></svg>' };
+const element = (tag, text, name) => { const e = document.createElement(tag); if (text) e.textContent = text; if (name) e.className = name; return e; };
+const press = (box, value) => { for (const b of box.children) b.setAttribute('aria-pressed', b.dataset.value === value); };
+
+let player;
+try {
+  const index = await (await fetch('data/index.json')).json(), wish = location.hash.slice(1);
+  buildStrip(index.exercises);
+  const first = index.exercises[wish] ? wish : 'barbell-squat';
+  describe(first, index.exercises[first]);
+  player = await Player.create(canvas, { exercise: first, ground: GROUNDS.blue[0], onframe: ({ u }) => { if (document.activeElement !== $('seek') || player?.playing) $('seek').value = u; } });
+  canvas.classList.add('ready');
+  start();
+} catch (error) {
+  console.error(error);
+  $('hint').textContent = 'The figure could not be drawn. It needs a browser with WebGL2.';
+}
+
+function buildStrip(exercises) {
+  for (const [id, e] of Object.entries(exercises)) {
+    const b = element('button'), img = element('img');
+    b.dataset.value = id; b.title = e.name; img.src = `demo/thumbs/${id}.webp`; img.alt = `${e.name}, ${e.equipment.toLowerCase()}`; img.width = img.height = 104;
+    b.append(img); b.onclick = () => choose(id); $('strip').append(b);
+  }
+}
+
+function describe(id, e) {
+  $('name').textContent = e.name; $('equipment').textContent = e.equipment;
+  $('muscles').replaceChildren(...e.working.map((m) => element('li', m)), ...e.helping.map((m) => element('li', m, 'helps')));
+  press($('strip'), id);
+  const b = $('strip').querySelector('[aria-pressed=true]');
+  $('strip').scrollTo({ left: b.offsetLeft - ($('strip').clientWidth - b.clientWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
+async function choose(id) {
+  describe(id, player?.exercises[id]);
+  try { await player.show(id); player.draw(); history.replaceState(null, '', '#' + id); } catch (error) { console.error(error); $('name').textContent = 'Could not be loaded'; }
+}
+
+function setPlaying(on) {
+  if (on) player.play(); else player.pause();
+  $('play').innerHTML = on ? ICONS.pause : ICONS.play; $('play').setAttribute('aria-label', on ? 'Pause' : 'Play');
+}
+
+function setGround(name) {
+  const [color, , dark] = GROUNDS[name];
+  stage.dataset.ground = name; press($('grounds'), name); player.ground = color; player.dark = dark;
+  if (name === 'blue' && player.look === 'contour') setLook('mirror');
+}
+
+function setLook(name) {
+  player.look = name; press($('looks'), name);
+  if (name === 'contour' && stage.dataset.ground === 'blue') setGround('dark');           // blue lines need another ground
+}
+
+function start() {
+  for (const [value, label] of Object.entries(LOOKS)) { const b = element('button', label); b.dataset.value = value; b.onclick = () => setLook(value); $('looks').append(b); }
+  for (const [value, [color, label]] of Object.entries(GROUNDS)) { const b = element('button'); b.dataset.value = value; b.style.setProperty('--swatch', color); b.setAttribute('aria-label', label); b.onclick = () => setGround(value); $('grounds').append(b); }
+  setLook('mirror'); setGround('blue'); setPlaying(player.playing);
+  $('play').onclick = () => setPlaying(!player.playing);
+  $('slow').onclick = () => { const slow = player.speed === 1; player.speed = slow ? 0.35 : 1; $('slow').setAttribute('aria-pressed', slow); };
+  $('seek').oninput = (e) => { setPlaying(false); player.seek(+e.target.value); };
+  addEventListener('hashchange', () => { const id = location.hash.slice(1); if (player.exercises[id] && id !== player.exercise.id) choose(id); });
+}
+
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('snippet').textContent); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Select the text to copy it'; }
+  setTimeout(() => { $('copy').textContent = 'Copy'; }, 2000);
+};

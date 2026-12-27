@@ -1,0 +1,165 @@
+// All GLSL. Two colours per surface and hard edges, in three looks: mirror (0), outline (1), contour (2).
+
+const HEAD = `#version 300 es
+precision highp float; precision highp int;`;
+
+// Dual quaternions keep the volume of shoulders and hips where plain skinning would collapse them.
+const SKIN = `
+uniform vec4 uJoints[128];
+vec3 turn(vec4 q, vec3 v){ return v + 2.*cross(q.yzw, cross(q.yzw, v) + q.x*v); }
+void rigid(int j, inout vec3 p, inout vec3 n){
+  vec4 q = uJoints[2*j], t = uJoints[2*j+1];
+  p = turn(q, p*vec3(1., 1., t.w)) + t.xyz; n = turn(q, n);
+}
+void skin(uvec4 j, vec4 w, inout vec3 p, inout vec3 n){
+  vec4 r = vec4(0.), d = vec4(0.), first = uJoints[2*int(j.x)];
+  for(int i = 0; i < 4; i++){
+    vec4 q = uJoints[2*int(j[i])]; vec3 t = uJoints[2*int(j[i])+1].xyz;
+    float s = dot(q, first) < 0. ? -w[i] : w[i];
+    r += s*q; d += s*.5*vec4(-dot(t, q.yzw), q.x*t + cross(t, q.yzw));
+  }
+  float l = 1./length(r); r *= l; d *= l;
+  p = turn(r, p) + 2.*(r.x*d.yzw - d.x*r.yzw + cross(r.yzw, d.yzw)); n = turn(r, n);
+}`;
+
+// Before the joints move the skin: ribs and belly fill with air, working muscles swell a little.
+// Only what hangs on the spine (joints 1 to 4) breathes; the normal follows, so light and shadow breathe too.
+const LIVING = `
+uniform vec2 uLife; // breath, effort
+vec3 breath(vec3 p){
+  float ribs = smoothstep(1.02,1.25,p.z)*(1.-smoothstep(1.33,1.50,p.z)), belly = smoothstep(.95,1.04,p.z)*(1.-smoothstep(1.06,1.19,p.z));
+  float front = smoothstep(.04,-.11,p.y), back = smoothstep(.02,.13,p.y);
+  return vec3(p.x*(.055*ribs+.025*belly), -front*(.021*ribs+.013*belly)+back*.004*ribs, .006*ribs);
+}
+void living(uvec4 j, vec4 w, float pull, float edge, inout vec3 p, inout vec3 n){
+  float trunk = 0.; for(int i = 0; i < 4; i++) if(j[i] >= 1u && j[i] <= 4u) trunk += w[i];
+  if(uLife.x > 0. && trunk > .01){
+    float s = uLife.x*trunk; vec3 d = breath(p), e = vec3(.01, 0., 0.);
+    vec3 g = vec3(dot(breath(p+e.xyy)-d,n), dot(breath(p+e.yxy)-d,n), dot(breath(p+e.yyx)-d,n))/.01;
+    p += s*d; n = normalize(n - s*g);
+  }
+  if(pull > 0.) p += n*pull*.0045*smoothstep(0., .55, edge);
+}`;
+
+// The outline is the same surface a little larger, seen from inside. It sits slightly deeper than it looks, so a fold
+// of the body cannot poke through the skin in front of it.
+const PLACE = `
+  gl_Position = uView*vec4(p, 1.);
+  if(uHull > 0.){ vec4 deep = uView*vec4(p + uForward*.012, 1.); gl_Position.z = deep.z/deep.w*gl_Position.w; }`;
+
+export const BODY_VERTEX = HEAD + SKIN + LIVING + `
+layout(location=0) in vec3 aPosition; layout(location=1) in vec3 aNormal; layout(location=2) in uvec4 aJoint; layout(location=3) in vec4 aWeight;
+layout(location=4) in uint aMuscle; layout(location=5) in float aEdge;
+uniform mat4 uView; uniform uint uWorking, uHelping; uniform float uMirrored, uHull; uniform vec3 uForward;
+out vec3 vPosition, vNormal; out vec2 vMuscle; out float vEdge;
+void main(){
+  bool works = ((uWorking>>aMuscle)&1u) == 1u, helps = ((uHelping>>aMuscle)&1u) == 1u;
+  vec3 p = aPosition*2., n = aNormal; vEdge = aEdge;
+  living(aJoint, aWeight, works ? uLife.y : 0., aEdge, p, n);
+  skin(aJoint, aWeight, p, n);
+  if(uMirrored > .5) p.z = -p.z;
+  vPosition = p; vNormal = normalize(n); p += vNormal*uHull;
+  vMuscle = vec2(works ? aEdge : -.6, helps ? aEdge : -.6);` + PLACE + `
+}`;
+
+// Equipment hangs on one joint (or on none: -1). Shoes know their joint per vertex (-2); 128 is added for the sole.
+export const GEAR_VERTEX = HEAD + SKIN + `
+layout(location=0) in vec3 aPosition; layout(location=1) in vec3 aNormal; layout(location=2) in uint aJoint;
+uniform mat4 uView; uniform int uJoint; uniform float uScale, uMirrored, uHull; uniform vec3 uForward;
+out vec3 vPosition, vNormal; flat out float vSole;
+void main(){
+  vec3 p = aPosition*uScale, n = aNormal; int j = uJoint; vSole = 0.;
+  if(j == -2){ j = int(aJoint&127u); vSole = aJoint > 127u ? 1. : 0.; }
+  if(j >= 0) rigid(j, p, n);
+  if(uMirrored > .5){ p.z = -p.z; n.z = -n.z; }
+  vPosition = p; vNormal = n; p += normalize(n)*uHull;` + PLACE + `
+}`;
+
+export const SCREEN_VERTEX = HEAD + `
+out vec2 vUV;
+void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); vUV = p; gl_Position = vec4(p*2.-1., 1., 1.); }`;
+
+const COMMON = HEAD + `
+uniform vec3 uEye, uRight, uUp, uForward, uGround; uniform float uDark, uMirrored; uniform int uLook;
+const vec3 COBALT = vec3(.145,.212,.878), ORANGE = vec3(1.,.357,.227), CHALK = vec3(.949,.945,.925), INK = vec3(.086,.086,.114);
+vec3 tone(vec3 light, vec3 dark){ return mix(light, dark, uDark); }
+// 0 to 1 across one pixel, wherever e passes zero: a hard edge without stairs.
+float over(float e){ return clamp(.5 + e/max(fwidth(e), 1e-4), 0., 1.); }
+// The mirror image: a few calm bands that fade into the ground. It should be noticed second, never first.
+void slice(float z){
+  if(uMirrored < .5) return;
+  float d = -z, k = fract((d-.13)*5.);
+  if(d < .001 || d > .75 || (d > .13 && k < mix(.30, .70, clamp(d/.75, 0., 1.)))) discard;
+}
+vec3 faint(vec3 c, float z){ return uMirrored > .5 ? mix(uGround, c, mix(.30, .05, clamp(-z/.75, 0., 1.))) : c; }
+float key(vec3 n){ return .5 + .5*dot(n, normalize(-uForward*.45 - uRight*.62 + vec3(0., 0., .64))); }
+// Share of the pixel covered by lines of width k (0 to 1 of the spacing) around whole numbers of y.
+float lines(float y, float k){ float w = max(fwidth(y), 1e-5), d = abs(fract(y-.5)-.5); return mix(clamp((k*.5-d)/w+.5, 0., 1.), k, smoothstep(.45, .9, w)); }`;
+
+export const BODY_FRAGMENT = COMMON + `
+in vec3 vPosition, vNormal; in vec2 vMuscle; in float vEdge; out vec4 color;
+uniform float uTime, uSpacing, uTide;
+// The height lines stand still in space and the body moves through them. Below the tide they are blue.
+vec3 contour(vec3 n, float facing, float working, float helping){
+  float s = key(n), swell = .0035*sin(vPosition.x*13.+uTime*.9) + .0035*sin(vPosition.y*11.-uTime*.7);
+  float tide = vPosition.z + swell - uTide, px = max(fwidth(tide), 1e-5), wet = clamp(.5-tide/px, 0., 1.), light = smoothstep(.12, .98, s);
+  float bright = lines((vPosition.z+swell)/uSpacing, mix(.12, .66, light*light)), ink = lines((vPosition.z+swell)/uSpacing, mix(.62, .05, smoothstep(.25, .95, s)));
+  vec3 above = tone(mix(vec3(.985,.982,.97), vec3(.42,.45,.66), ink), mix(vec3(.105,.12,.27), vec3(.76,.80,1.), bright*.95));
+  vec3 below = tone(mix(COBALT, vec3(.86,.88,1.), bright*.85), mix(COBALT*.80, vec3(.80,.84,1.), bright*.92));
+  vec3 c = mix(above, below, wet);
+  c = mix(c, mix(tone(vec3(.96,.66,.58), vec3(.70,.33,.30)), tone(vec3(1.,.90,.86), vec3(1.,.72,.64)), bright*.8), helping);
+  c = mix(c, mix(ORANGE, vec3(1.,.90,.84), bright*.8), working);
+  c = mix(c, vec3(1.), (1.-smoothstep(1.2, 2.2, abs(tide)/px))*(1.-working)*uDark);
+  return mix(c, tone(mix(INK, COBALT, .35), vec3(.018,.02,.05)), (1.-smoothstep(.16, .34, facing))*tone(vec3(.55), vec3(.80)).x);
+}
+void main(){
+  slice(vPosition.z);
+  vec3 n = normalize(vNormal), c; float facing = max(dot(n, normalize(uEye-vPosition)), 0.);
+  float shade = over(.20 - dot(n, normalize(-uForward*.40 - uRight*.68 + vec3(0., 0., .60)))), working = over(vMuscle.x), helping = over(vMuscle.y);
+  if(uLook == 2){ color = vec4(contour(n, facing, working, helping), 1.); return; }
+  if(uLook == 0){
+    vec3 groove = mix(tone(vec3(.845,.85,.885), vec3(.78,.79,.85)), tone(vec3(.53,.545,.62), vec3(.36,.375,.47)), shade);
+    vec3 muscle = mix(tone(vec3(1.), vec3(.95,.955,.98)), tone(vec3(.655,.67,.735), vec3(.47,.485,.58)), shade);
+    c = mix(groove, muscle, over(vEdge));
+    c = mix(c, mix(vec3(1.,.71,.63), vec3(.80,.47,.44), shade), helping);
+    c = mix(c, mix(ORANGE, vec3(.80,.20,.10), shade), working);
+  } else {
+    c = mix(tone(CHALK, vec3(.115,.12,.19)), tone(vec3(.86,.855,.82), vec3(.16,.17,.26)), shade);
+    c = mix(c, tone(vec3(1.,.74,.67), vec3(.50,.25,.25)), helping); c = mix(c, ORANGE, working);
+    float e = fwidth(vEdge);                                               // a line around every muscle
+    c = mix(c, tone(INK, CHALK), (1.-smoothstep(.55, 1.35, abs(vEdge)/max(e, 1e-5)))*.62*step(e, .4)*smoothstep(.15, .4, facing));
+  }
+  color = vec4(faint(c, vPosition.z), 1.);
+}`;
+
+export const GEAR_FRAGMENT = COMMON + `
+in vec3 vPosition, vNormal; flat in float vSole; uniform vec3 uColor; uniform float uShine; out vec4 color;
+void main(){
+  slice(vPosition.z);
+  vec3 n = normalize(vNormal), c = mix(uColor, tone(vec3(.80,.805,.85), vec3(.66,.67,.74)), vSole); float s = key(n);
+  if(uLook == 0) c *= mix(1., .74, over(.52-s));
+  if(uLook == 2){
+    c *= mix(1.-uShine, 1.+uShine*.55, smoothstep(.15, 1., s));
+    c = mix(c, mix(c, vec3(.46,.51,.84), .60), (1.-smoothstep(.10, .38, max(dot(n, normalize(uEye-vPosition)), 0.)))*uDark*(1.-vSole));
+  }
+  color = vec4(faint(c, vPosition.z), 1.);
+}`;
+
+export const HULL_FRAGMENT = COMMON + `
+out vec4 color;
+void main(){ color = vec4(uLook == 0 ? tone(vec3(.13,.135,.19), vec3(.043,.047,.098)) : tone(INK, CHALK), 1.); }`;
+
+export const FLOOR_FRAGMENT = COMMON + `
+in vec2 vUV; uniform vec4 uFeet; uniform float uTan, uAspect, uTime; out vec4 color;
+float wave(float r, float age){ float x = (r-.10-.70*age)/(.10+.05*age); return exp(-x*x)*exp(-age*.75)*min(1., age/.1); }
+void main(){
+  color = vec4(uGround, 1.);
+  vec2 q = (vUV*2.-1.)*vec2(uAspect, 1.)*uTan; vec3 ray = normalize(uForward + uRight*q.x + uUp*q.y);
+  if(uLook == 0 || ray.z > -.004) return;
+  vec2 p = (uEye-ray*(uEye.z/ray.z)).xy;
+  float under = exp(-dot(p-uFeet.xy, p-uFeet.xy)*40.) + exp(-dot(p-uFeet.zw, p-uFeet.zw)*40.);
+  color.rgb *= 1.-.28*min(under, 1.);
+  if(uLook == 1) return;
+  float r = length(p-.5*(uFeet.xy+uFeet.zw)), hit = min(1., wave(r, mod(uTime, 3.)) + wave(r, mod(uTime+1.5, 3.)));
+  color.rgb = mix(color.rgb, tone(mix(COBALT, INK, .1), vec3(.40,.46,.98)), lines(r/.075-hit*.35, .09+.45*hit)*smoothstep(2.1, .5, r)*(.34+.66*hit));
+}`;

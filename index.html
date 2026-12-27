@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liftyde 3D Gym Exercises</title>
+<meta name="description" content="30 strength exercises performed by a 3D figure you can turn, slow down and drop into any web page. Plain WebGL2, no dependencies. Code MIT, figure CC BY 4.0.">
+<meta property="og:title" content="Liftyde 3D Gym Exercises">
+<meta property="og:description" content="A 3D figure performs 30 strength exercises in plain WebGL2. Turn it, slow it down, put it on your page.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alexseipel.github.io/liftyde-3d-gym-exercises/">
+<meta property="og:image" content="https://alexseipel.github.io/liftyde-3d-gym-exercises/docs/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232536e0'/%3E%3Cpath d='M5 16h22M9 9v14M23 9v14' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="demo/demo.css">
+</head>
+<body>
+<section id="stage" data-ground="blue">
+  <canvas id="canvas" tabindex="0" aria-label="The figure doing the chosen exercise. Drag or use the arrow keys to turn it."></canvas>
+  <header>
+    <h1>Liftyde 3D Gym Exercises</h1>
+    <nav><a href="https://github.com/alexseipel/liftyde-3d-gym-exercises">GitHub</a><a href="https://liftyde.com">Liftyde</a></nav>
+  </header>
+  <div class="about">
+    <p id="equipment">Barbell</p>
+    <h2 id="name">Squat</h2>
+    <ul id="muscles"></ul>
+  </div>
+  <div class="controls">
+    <p id="hint">Drag the figure to turn it</p>
+    <div class="row">
+      <button id="play" class="round" aria-label="Pause"></button>
+      <input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Moment of the repetition">
+      <button id="slow" aria-pressed="false">Slow</button>
+    </div>
+    <div class="row">
+      <div class="group" id="looks" role="group" aria-label="Look"></div>
+      <div class="group" id="grounds" role="group" aria-label="Background"></div>
+    </div>
+  </div>
+  <div id="strip" role="group" aria-label="Exercises"></div>
+</section>
+
+<main>
+  <section class="use">
+    <div>
+      <h2>Put it on your page</h2>
+      <p>A canvas and three lines. The player brings its own drawing code, so there is nothing else to install. It stops when it is scrolled out of view and respects visitors who asked for less motion.</p>
+      <p><a href="https://github.com/alexseipel/liftyde-3d-gym-exercises#readme">Read the documentation</a></p>
+    </div>
+    <div class="code">
+      <button id="copy">Copy</button>
+<pre><code id="snippet">&lt;canvas style="width: 400px; height: 500px"&gt;&lt;/canvas&gt;
+&lt;script type="module"&gt;
+  import { Player } from './src/player.js';
+
+  const canvas = document.querySelector('canvas');
+  await Player.create(canvas, { exercise: 'barbell-squat' });
+&lt;/script&gt;</code></pre>
+    </div>
+  </section>
+
+  <dl class="facts">
+    <div><dt>30</dt><dd>exercises, with barbell, dumbbells, cables, machines or nothing at all</dd></div>
+    <div><dt>1.2 MB</dt><dd>for the figure, loaded once, plus about 120 KB for each exercise</dd></div>
+    <div><dt>20</dt><dd>muscle areas: orange works, pale orange helps</dd></div>
+    <div><dt>0</dt><dd>dependencies, and no build step</dd></div>
+  </dl>
+
+  <section class="licence">
+    <h2>Free to use, also commercially</h2>
+    <div><h3>Code: MIT</h3><p>Use the player however you like. Keep the licence text with it.</p></div>
+    <div><h3>Figure, motions and equipment: CC BY 4.0</h3><p>Show them, change them, sell what you build with them. Name the source where people can find it:</p><p class="credit">3D figure by <a href="https://liftyde.com">Liftyde</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div>
+    <p class="small">The motions were built from published exercise guides and measured on the figure. No trainer has reviewed them, and they do not replace one.</p>
+  </section>
+</main>
+
+<footer>
+  <h2>Made for Liftyde</h2>
+  <p>Liftyde is an AI strength coach for iPhone. It is in closed beta, and there is a waiting list.</p>
+  <a class="big" href="https://liftyde.com">See Liftyde</a>
+</footer>
+<script type="module" src="demo/demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "liftyde-3d-gym-exercises",
+  "version": "0.1.0",
+  "private": true,
+  "description": "30 strength exercises performed by a 3D figure, drawn in plain WebGL2",
+  "type": "module",
+  "exports": "./src/player.js",
+  "files": ["src", "data", "docs/FORMAT.md", "LICENSE-ASSETS.txt"],
+  "license": "(MIT AND CC-BY-4.0)",
+  "homepage": "https://liftyde.com",
+  "repository": "github:alexseipel/liftyde-3d-gym-exercises",
+  "scripts": { "start": "python3 -m http.server 8080" }
+}
