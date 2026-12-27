@@ -22,7 +22,7 @@ With the versions in `requirements.txt` on Linux, the check says `identical` for
 ```
 source/exercises/*.py ─┐
 source/figure.blend ───┴─ scene.py ── export.py ─── 13 key poses ── life.py ── 48 moments ─┐
-                                          │                            │                   ├─ build.py ── data/<id>.bin
+                                          │                            │                   ├─ build.py ── data/<id>.bin.gz
                                           │                       manner.py                │              data/index.json
                                           └────────────── equipment as triangles ──────────┘
 ```
@@ -33,7 +33,7 @@ source/figure.blend ───┴─ scene.py ── export.py ─── 13 key p
 4. **Life** (`life.py`, `manner.py`). The key poses know nothing about time. This step makes one whole repetition of 48 moments out of them: tempo, breathing, a trunk that follows a moment later, two arms that are never quite together. Afterwards arms and legs are solved again, so that hands stay on the bar and feet on the floor. For steps such as the lunge, `carry.py` also moves the hips until the feet on the ground could really carry the movement. This part uses only numpy.
 5. **File** (`build.py`). Puts all numbers into one binary file per exercise and the description into `data/index.json`. [FORMAT.md](FORMAT.md) explains both.
 
-`figure.blend` is the starting point and not made by code in this repository. You can open it in Blender. `build.py --all` also writes the body from it to `data/figure.bin`.
+`figure.blend` is the starting point and not made by code in this repository. You can open it in Blender. `build.py --all` also writes the body from it to `data/figure.bin.gz`.
 
 ## Make your own exercise
 

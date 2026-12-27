@@ -1,6 +1,7 @@
 // The small pictures of the demo page, with a transparent ground. Needs Playwright with Chromium: npm install --no-save playwright && npx playwright install chromium
 //   node tools/thumbs.cjs burpee sit-up      these two
 //   node tools/thumbs.cjs                    all that are missing
+//   node tools/thumbs.cjs --poster           demo/poster.webp, which stands in for the figure while the page loads
 const { chromium } = require('playwright');
 const fs = require('fs'), http = require('http'), path = require('path');
 
@@ -8,20 +9,19 @@ const root = path.resolve(__dirname, '..'), folder = path.join(root, 'demo/thumb
 const TYPE = { '.js': 'text/javascript', '.json': 'application/json' };
 
 /** Runs in the page: { id: picture as base64 }. */
-async function draw(ids) {
+async function draw({ ids, width, height, scale, options }) {
   const { Figure } = await import('/src/figure.js');
-  const S = 832, N = 208, out = {};
-  const big = Object.assign(document.createElement('canvas'), { width: S, height: S }), figure = await Figure.create(big, '/data/');
-  const small = () => Object.assign(document.createElement('canvas'), { width: N, height: N }).getContext('2d', { willReadFrequently: true });
+  const out = {}, big = Object.assign(document.createElement('canvas'), { width: width * scale, height: height * scale }), figure = await Figure.create(big, '/data/');
+  const small = () => Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true });
   const shot = (u, ground) => {
-    figure.draw({ u, ground, look: 'outline', zoom: 1.12 });
+    figure.draw({ u, ground, ...options });
     const g = small();
     g.imageSmoothingQuality = 'high';
-    g.drawImage(big, 0, 0, N, N);
-    return g.getImageData(0, 0, N, N);
+    g.drawImage(big, 0, 0, width, height);
+    return g.getImageData(0, 0, width, height);
   };
   for (const id of ids) {
-    const e = await figure.load(id), far = /deadlift/.test(id) ? 0.3 : 0.72, u = e.progress.findIndex((p) => p > far) / figure.index.moments;
+    const e = await figure.load(id), far = /deadlift/.test(id) ? 0.3 : 0.72, u = options.u ?? e.progress.findIndex((p) => p > far) / figure.index.moments;
     // The same picture on black and on white tells how opaque each pixel is.
     const a = shot(u, '#000000'), b = shot(u, '#ffffff');
     for (let i = 0; i < a.data.length; i += 4) {
@@ -36,9 +36,13 @@ async function draw(ids) {
   return out;
 }
 
+const THUMB = { width: 208, height: 208, scale: 4, options: { look: 'outline', zoom: 1.12 } };
+const POSTER = { width: 960, height: 1200, scale: 2, options: { look: 'mirror', u: 0 } };                // 4 to 5, the shape in which the camera sees the most
+
 (async () => {
   const known = Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'data/index.json'))).exercises);
-  const ids = process.argv.length > 2 ? process.argv.slice(2) : known.filter((id) => !fs.existsSync(path.join(folder, `${id}.webp`)));
+  const poster = process.argv[2] === '--poster';
+  const ids = poster ? ['barbell-squat'] : process.argv.length > 2 ? process.argv.slice(2) : known.filter((id) => !fs.existsSync(path.join(folder, `${id}.webp`)));
   const wrong = ids.filter((id) => !known.includes(id));
   if (wrong.length) throw new Error(`Not in data/index.json: ${wrong.join(', ')}`);
   const server = http.createServer((request, response) => fs.readFile(path.join(root, request.url), (error, data) => {
@@ -48,8 +52,8 @@ async function draw(ids) {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/package.json`);
-  for (const [id, data] of Object.entries(await page.evaluate(draw, ids))) {
-    fs.writeFileSync(path.join(folder, `${id}.webp`), Buffer.from(data, 'base64'));
+  for (const [id, data] of Object.entries(await page.evaluate(draw, { ids, ...(poster ? POSTER : THUMB) }))) {
+    fs.writeFileSync(poster ? path.join(root, 'demo/poster.webp') : path.join(folder, `${id}.webp`), Buffer.from(data, 'base64'));
     console.log(id);
   }
   await browser.close();

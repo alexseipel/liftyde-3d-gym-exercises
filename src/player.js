@@ -15,7 +15,7 @@ export class Player {
    */
   static async create(canvas, { data = 'data/', exercise, autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches, onframe, ...options } = {}) {
     const p = new Player();
-    Object.assign(p, { canvas, onframe, figure: await Figure.create(canvas, data), playing: autoplay, seconds: 0, clock: 0, exercise: null });
+    Object.assign(p, { canvas, onframe, figure: await Figure.create(canvas, data, exercise), playing: autoplay, seconds: 0, clock: 0, exercise: null });
     p.#options = { look: 'mirror', dark: false, ground: undefined, zoom: 1, tide: 0.5, azimuth: 0, elevation: 0, speed: 1, ...options };
     if (exercise) await p.show(exercise);
     p.#listen();

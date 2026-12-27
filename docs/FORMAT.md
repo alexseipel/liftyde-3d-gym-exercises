@@ -1,15 +1,15 @@
 # Data format
 
-`data/index.json` describes everything. The numbers themselves are in binary files: `figure.bin` holds the body and the shoes, and each exercise has a file of its own with its motion and its equipment.
+`data/index.json` describes everything. The numbers themselves are in binary files: `figure.bin.gz` holds the body and the shoes, and each exercise has a file of its own with its motion and its equipment. These files are packed with gzip, so unpack them first (`gunzip`, or `DecompressionStream` in a browser).
 
-All binary numbers are little-endian. An entry under `arrays` is `[first byte, number of values]`, and every array starts at a multiple of four. Lengths are in metres. The floor is at z = 0, z points up and the figure looks towards negative y. Its left side is at positive x.
+All binary numbers are little-endian. An entry under `arrays` is `[first byte, number of values]` in the unpacked file, and every array starts at a multiple of four. Lengths are in metres. The floor is at z = 0, z points up and the figure looks towards negative y. Its left side is at positive x.
 
 ## index.json
 
 | Field | Meaning |
 |---|---|
 | `moments` | Moments stored per repetition (48) |
-| `muscles` | Names of the muscle areas. The position in the list is the number used in `figure.bin`; 0 means no muscle |
+| `muscles` | Names of the muscle areas. The position in the list is the number used in `figure.bin.gz`; 0 means no muscle |
 | `figure` | File, number of joints (53) and arrays of the body |
 | `exercises` | One entry per exercise, by id |
 

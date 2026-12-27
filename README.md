@@ -54,7 +54,7 @@ Only for `Player.create`:
 | `autoplay` | `true` | `false` if the visitor asked for less motion |
 | `onframe` | none | Called after every picture with `{ u, rep, exercise }`, where `u` is the moment of the rep from 0 to 1 |
 
-Methods: `show(id)`, `play()`, `pause()`, `seek(u)`, `draw()`, `destroy()`. `player.exercises` lists all exercises with their names, equipment and muscles.
+Methods: `show(id)`, `play()`, `pause()`, `seek(u)`, `draw()`, `destroy()`. `player.exercises` lists all exercises with their names, equipment and muscles. `player.figure.prepare(id)` loads one ahead of time.
 
 If you have your own clock, use `Figure` from `src/figure.js`. It draws one moment at a time and does nothing by itself.
 
@@ -62,11 +62,19 @@ If you have your own clock, use `Figure` from `src/figure.js`. It draws one mome
 
 100 of the best-known gym exercises: 21 with a barbell, 26 with dumbbells, 27 with your bodyweight, 16 on machines and 10 on cables. **[See the list](docs/EXERCISES.md)** with all ids and the sources of every motion. In code, `player.exercises` has the same.
 
-The motions were built from published guides and studies, and angles and distances were measured on the figure. No person was recorded and no trainer has reviewed them. They show how an exercise looks; they are not training or medical advice.
+The motions were built from published guides and studies, and angles and distances were measured on the figure. No person was recorded and no trainer has reviewed them.
 
 ## Size
 
-The figure is 1.2 MB and is loaded once. An exercise adds about 110 KB. The body has 61,000 triangles.
+The figure is 0.8 MB and is loaded once. An exercise adds about 60 KB. The body has 61,000 triangles.
+
+To show the figure sooner, let the browser fetch the files before the script asks for them:
+
+```html
+<link rel="modulepreload" href="src/figure.js">
+<link rel="preload" href="data/index.json" as="fetch" crossorigin>
+<link rel="preload" href="data/figure.bin.gz" as="fetch" crossorigin>
+```
 
 ## Use the data elsewhere
 
@@ -84,6 +92,12 @@ python source/build.py barbell-squat
 ```
 
 [docs/BUILD.md](docs/BUILD.md) explains the way from code to animation and builds a new exercise step by step.
+
+## No medical advice, no guarantee
+
+The exercises show how a movement can look. They are general information, not medical advice and not a training plan, and they do not replace a doctor, a physiotherapist or a trainer. We do not guarantee that they are correct, complete or right for you. Training can cause injuries: you do these exercises at your own risk. If you are ill, injured, pregnant or unsure, ask a professional first.
+
+Code and data come as they are, without warranty, as the licences below say. We are not liable for damage that results from using them, as far as the law allows this. If you show the exercises in a product of your own, tell your users the same.
 
 ## Licence
 

@@ -71,7 +71,7 @@ void main(){
   vec3 p = aPosition*uScale, n = aNormal; int j = uJoint; vSole = 0.;
   if(j == -2){ j = int(aJoint&127u); vSole = aJoint > 127u ? 1. : 0.; }
   if(j >= 0) rigid(j, p, n);
-  if(uMirrored > .5){ p.z = -p.z; n.z = -n.z; }
+  if(uMirrored > .5) p.z = -p.z;
   vPosition = p; vNormal = n; p += normalize(n)*uHull;` + PLACE + `
 }`;
 
@@ -80,18 +80,14 @@ out vec2 vUV;
 void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); vUV = p; gl_Position = vec4(p*2.-1., 1., 1.); }`;
 
 const COMMON = HEAD + `
-uniform vec3 uEye, uRight, uUp, uForward, uGround; uniform float uDark, uMirrored; uniform int uLook;
+uniform vec3 uEye, uRight, uUp, uForward, uGround; uniform float uDark, uMirrored, uHeight; uniform int uLook;
 const vec3 COBALT = vec3(.145,.212,.878), ORANGE = vec3(1.,.357,.227), CHALK = vec3(.949,.945,.925), INK = vec3(.086,.086,.114);
 vec3 tone(vec3 light, vec3 dark){ return mix(light, dark, uDark); }
 // 0 to 1 across one pixel, wherever e passes zero: a hard edge without stairs.
 float over(float e){ return clamp(.5 + e/max(fwidth(e), 1e-4), 0., 1.); }
-// The mirror image: a few calm bands that fade into the ground. It should be noticed second, never first.
-void slice(float z){
-  if(uMirrored < .5) return;
-  float d = -z, k = fract((d-.13)*5.);
-  if(d < .001 || d > .75 || (d > .13 && k < mix(.30, .70, clamp(d/.75, 0., 1.)))) discard;
-}
-vec3 faint(vec3 c, float z){ return uMirrored > .5 ? mix(uGround, c, mix(.30, .05, clamp(-z/.75, 0., 1.))) : c; }
+// The mirror image, as on a polished floor: whole, faint, and fainter with depth and towards the lower edge. It should be noticed second, never first.
+void below(float z){ if(uMirrored > .5 && z > -.001) discard; }
+vec3 faint(vec3 c, float z){ return uMirrored > .5 ? mix(uGround, c, .18*(1.-smoothstep(0., 1.5, -z))*smoothstep(0., .16, gl_FragCoord.y/uHeight)) : c; }
 float key(vec3 n){ return .5 + .5*dot(n, normalize(-uForward*.45 - uRight*.62 + vec3(0., 0., .64))); }
 // Share of the pixel covered by lines of width k (0 to 1 of the spacing) around whole numbers of y.
 float lines(float y, float k){ float w = max(fwidth(y), 1e-5), d = abs(fract(y-.5)-.5); return mix(clamp((k*.5-d)/w+.5, 0., 1.), k, smoothstep(.45, .9, w)); }`;
@@ -113,7 +109,7 @@ vec3 contour(vec3 n, float facing, float working, float helping){
   return mix(c, tone(mix(INK, COBALT, .35), vec3(.018,.02,.05)), (1.-smoothstep(.16, .34, facing))*tone(vec3(.55), vec3(.80)).x);
 }
 void main(){
-  slice(vPosition.z);
+  below(vPosition.z);
   vec3 n = normalize(vNormal), c; float facing = max(dot(n, normalize(uEye-vPosition)), 0.);
   float shade = over(.20 - dot(n, normalize(-uForward*.40 - uRight*.68 + vec3(0., 0., .60)))), working = over(vMuscle.x), helping = over(vMuscle.y);
   if(uLook == 2){ color = vec4(contour(n, facing, working, helping), 1.); return; }
@@ -135,7 +131,7 @@ void main(){
 export const GEAR_FRAGMENT = COMMON + `
 in vec3 vPosition, vNormal; flat in float vSole; uniform vec3 uColor; uniform float uShine; out vec4 color;
 void main(){
-  slice(vPosition.z);
+  below(vPosition.z);
   vec3 n = normalize(vNormal), c = mix(uColor, tone(vec3(.80,.805,.85), vec3(.66,.67,.74)), vSole); float s = key(n);
   if(uLook == 0) c *= mix(1., .74, over(.52-s));
   if(uLook == 2){

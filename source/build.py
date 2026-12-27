@@ -8,6 +8,7 @@
 Needs Python 3.13 and `pip install -r source/requirements.txt`. docs/BUILD.md explains every step.
 """
 import argparse
+import gzip
 import json
 import multiprocessing
 import os
@@ -38,7 +39,7 @@ def build(key, manner='calm'):
     if key == FIGURE:
         s = Session(next(iter(EXERCISES)))
         data, at = pack(export.figure(s))
-        return FIGURE, data, dict(file='figure.bin', joints=len(s.rig.data.bones), arrays=at)
+        return FIGURE, data, dict(file='figure.bin.gz', joints=len(s.rig.data.bones), arrays=at)
     s = Session(key)
     e = s.spec
     poses = export.poses(s)                                                      # 1. the key poses
@@ -48,7 +49,7 @@ def build(key, manner='calm'):
     short = lambda v: [round(x, 4) for x in v]
     return e['id'], data, dict(
         name=e['name'], equipment=e['equipment'], working=e['working'], helping=e['helping'], seconds=tempo['seconds'], tempo=tempo['tempo'],
-        file=f"{e['id']}.bin", joints=poses['quat'].shape[1], cables=len(s.cables),
+        file=f"{e['id']}.bin.gz", joints=poses['quat'].shape[1], cables=len(s.cables),
         camera=dict(azimuth=e['az'], elevation=e['el'], target=short(e['at']), distance=e['dist'], lens=e['lens']),
         feet=[short(s.pb(f'foot_{h}').head.xy) for h in 'lr'], arrays=at, parts=parts,
         progress=tempo['progress'], breath=tempo['breath'], effort=tempo['effort'], breathDepth=tempo['breathDepth'])
@@ -87,11 +88,11 @@ def main():
             if a.check:
                 old = index['figure'] if name == FIGURE else index['exercises'].get(name)
                 file = a.out / entry['file']
-                same = file.exists() and file.read_bytes() == data and old == entry
+                same = file.exists() and gzip.decompress(file.read_bytes()) == data and old == entry
                 differs += not same
                 print(f'{name}: ' + ('identical' if same else 'DIFFERENT'), flush=True)
                 continue
-            (a.out / entry['file']).write_bytes(data)
+            (a.out / entry['file']).write_bytes(gzip.compress(data, 9, mtime=0))
             if name == FIGURE:
                 index['figure'] = entry
             else:

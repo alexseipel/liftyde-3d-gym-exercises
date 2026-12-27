@@ -24,31 +24,40 @@ async function get(url) {
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   return r;
 }
+/** The files with numbers are packed with gzip. Some servers unpack them on the way. */
+async function getNumbers(url) {
+  const file = await (await get(url)).arrayBuffer(), [a, b] = new Uint8Array(file, 0, 2);
+  return a === 0x1f && b === 0x8b ? new Response(new Blob([file]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : file;
+}
 
 export class Figure {
-  /** `data` is the address of the data folder, with a slash at the end. */
-  static async create(canvas, data) {
+  /** `data` is the address of the data folder, with a slash at the end. `first`, if you know it already, is loaded at the same time as the body. */
+  static async create(canvas, data, first) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
     if (!gl) throw new Error('This browser has no WebGL2.');
     const f = new Figure();
     Object.assign(f, { gl, canvas, data, loaded: new Map(), current: null });
-    const [index, file] = await Promise.all([get(data + 'index.json').then((r) => r.json()), get(data + 'figure.bin').then((r) => r.arrayBuffer())]);
-    f.index = index;
+    f.#compile();                                                      // the graphics card can do this while the files are on their way
+    const index = get(data + 'index.json').then((r) => r.json()).then((i) => { f.index = i; return first && f.load(first); });
+    const [file] = await Promise.all([getNumbers(data + 'figure.bin.gz'), index]);
     f.#build(file);
     return f;
   }
 
   /** Loads an exercise, unless it is there already, and makes it the one that is drawn. */
   async load(id) {
+    this.wanted = id;
+    const ready = await this.prepare(id);
+    if (this.wanted === id) this.current = ready;                     // a later call wins, whatever arrives first
+    return ready.exercise;
+  }
+
+  /** Loads an exercise ahead of time, for example when the pointer comes near its button. */
+  async prepare(id) {
     const exercise = this.index.exercises[id];
     if (!exercise) throw new Error(`Unknown exercise: ${id}`);
-    if (!this.loaded.has(id)) this.loaded.set(id, get(this.data + exercise.file).then((r) => r.arrayBuffer()).then((file) => this.#unpack(exercise, file)));
-    this.wanted = id;
-    try {
-      const ready = await this.loaded.get(id);
-      if (this.wanted === id) this.current = ready;                   // a later call wins, whatever arrives first
-    } catch (error) { this.loaded.delete(id); throw error; }
-    return exercise;
+    if (!this.loaded.has(id)) this.loaded.set(id, getNumbers(this.data + exercise.file).then((file) => this.#unpack(exercise, file)));
+    try { return await this.loaded.get(id); } catch (error) { this.loaded.delete(id); throw error; }
   }
 
   /**
@@ -66,7 +75,7 @@ export class Figure {
     this.dark = dark ? 1 : 0;
     const bits = (names) => names.reduce((a, n) => a | (1 << this.index.muscles.indexOf(n)), 0) >>> 0;
     this.common = {
-      ...view, uJoints: this.joints, uDark: this.dark, uLook: LOOKS.indexOf(look), uGround: rgb(ground), uTime: time, uTide: tide * 1.8, uMirrored: 0, uHull: 0,
+      ...view, uJoints: this.joints, uDark: this.dark, uLook: LOOKS.indexOf(look), uGround: rgb(ground), uTime: time, uHeight: h, uTide: tide * 1.8, uMirrored: 0, uHull: 0,
       uSpacing: Math.max(0.015, 13 / h), uFeet: e.feet.flatMap(([x, y]) => [x, y - 0.07]), uWorking: bits(e.working), uHelping: bits(e.helping),
       uLife: [motion.breath(u) * e.breathDepth, motion.effort(u)],
     };
@@ -114,14 +123,18 @@ export class Figure {
 
   // --- setting up ------------------------------------------------------------------------------------------------
 
-  #build(file) {
-    const { gl } = this, arrays = this.index.figure.arrays;
-    this.joints = new Float32Array(128 * 4);
-    this.nothing = gl.createVertexArray();
+  #compile() {
     this.programs = {
       floor: this.#program(SCREEN_VERTEX, FLOOR_FRAGMENT), body: this.#program(BODY_VERTEX, BODY_FRAGMENT), gear: this.#program(GEAR_VERTEX, GEAR_FRAGMENT),
       bodyHull: this.#program(BODY_VERTEX, HULL_FRAGMENT), gearHull: this.#program(GEAR_VERTEX, HULL_FRAGMENT),
     };
+  }
+
+  #build(file) {
+    const { gl } = this, arrays = this.index.figure.arrays;
+    this.joints = new Float32Array(128 * 4);
+    this.nothing = gl.createVertexArray();
+    for (const p of Object.values(this.programs)) this.#finish(p);
     this.body = this.#mesh(file, arrays, 'index', [['position', 3, gl.SHORT], ['normal', 4, gl.BYTE], ['joint', 4, gl.UNSIGNED_BYTE, true], ['weight', 4, gl.UNSIGNED_BYTE], ['muscle', 1, gl.UNSIGNED_BYTE, true], ['edge', 1, gl.BYTE]]);
     this.shoes = this.#mesh(file, arrays, 'shoeIndex', [['shoePosition', 3, gl.SHORT], ['shoeNormal', 4, gl.BYTE], ['shoeJoint', 1, gl.UNSIGNED_BYTE, true]]);
   }
@@ -147,20 +160,24 @@ export class Figure {
   }
 
   #program(vertex, fragment) {
-    const { gl } = this, program = gl.createProgram(), uniforms = {};
-    for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+    const { gl } = this, program = gl.createProgram();
+    const shaders = [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].map(([type, source]) => {
       const shader = gl.createShader(type);
-      gl.shaderSource(shader, source); gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? 'The graphics context was lost.');
-      gl.attachShader(program, shader);
-    }
+      gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(program, shader);
+      return shader;
+    });
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? 'The graphics context was lost.');
+    return { program, shaders, uniforms: {} };
+  }
+
+  /** Asking how a program turned out makes the browser wait for it, so this comes last. */
+  #finish({ program, shaders, uniforms }) {
+    const { gl } = this;
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(shaders.map((s) => gl.getShaderInfoLog(s)).join('') || gl.getProgramInfoLog(program) || 'The graphics context was lost.');
     for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
       const { name, type } = gl.getActiveUniform(program, i);
       uniforms[name.replace('[0]', '')] = { at: gl.getUniformLocation(program, name), type };
     }
-    return { program, uniforms };
   }
 
   #use(p) { this.gl.useProgram(p.program); this.uniforms = p.uniforms; for (const k in p.uniforms) if (k in this.common) this.#set(k, this.common[k]); }

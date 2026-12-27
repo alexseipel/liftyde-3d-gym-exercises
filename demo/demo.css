@@ -15,11 +15,13 @@ button{font:inherit;font-weight:600;color:inherit;border:0;cursor:pointer;min-he
 #stage{--ground:#2536e0;--on:#fff;--veil:#ffffff2e;position:relative;height:100vh;height:100svh;min-height:660px;max-height:1100px;background:var(--ground);color:var(--on);overflow:hidden;display:grid;grid-template:auto 1fr auto auto auto/minmax(0,1fr) auto;padding:18px var(--gutter) 0;column-gap:24px}
 #stage[data-ground=light]{--ground:#f2f1ec;--on:#16161d;--veil:#16161d1c}
 #stage[data-ground=dark]{--ground:#0b0c19;--on:#f2f1ec;--veil:#ffffff24}
-canvas{position:absolute;left:0;top:0;width:100%;height:calc(100% - 178px);cursor:grab;opacity:0;transition:opacity .4s}
+canvas,#poster{position:absolute;left:0;top:0;width:100%;height:calc(100% - 178px)}
+canvas{cursor:grab;opacity:0;transition:opacity .3s}
+.poster #poster{background:url(poster.webp) center/contain no-repeat}
 canvas.ready{opacity:1}
 canvas:active{cursor:grabbing}
 canvas:focus-visible{outline-offset:-6px}
-#stage>:not(canvas){position:relative;z-index:1}
+#stage>:not(canvas,#poster){position:relative;z-index:1}
 header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
 h1{font-size:19px;line-height:1.2;font-weight:700}
 nav{display:flex;gap:22px;pointer-events:auto}
@@ -75,10 +77,12 @@ pre{margin:0;overflow-x:auto;padding:68px 26px 28px;font:15px/1.65 ui-monospace,
 dt{font:800 clamp(52px,6.4vw,92px)/.95 Anybody,Impact,sans-serif;font-stretch:50%;white-space:nowrap}
 dd{margin-top:10px;max-width:26ch}
 .licence{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:26px 64px;padding-block:clamp(52px,8vw,110px)}
-.licence h2,.licence .small{grid-column:1/-1}
+.licence h2{grid-column:1/-1}
+.notice{padding-bottom:clamp(52px,8vw,110px)}
+.notice h2{font-size:clamp(26px,3vw,36px);margin-bottom:12px}
+.notice p{max-width:76ch}
 h3{font-size:21px;line-height:1.25;margin-bottom:8px}
 .credit{background:var(--panel);border-radius:14px;padding:12px 16px;width:fit-content;font-weight:600}
-.small{color:var(--soft);font-size:15px}
 footer{background:var(--orange);color:#16161d;padding:clamp(48px,7vw,96px) var(--gutter)}
 footer h2{font-size:clamp(44px,7vw,96px);line-height:.92;font-stretch:50%}
 footer p{margin-block:16px 26px;font-size:20px}
@@ -90,11 +94,14 @@ footer .big{margin-inline:max(0px,calc((100% - 1400px)/2))}
   .about{max-width:none;padding:6px 0 0}
   #name{font-size:clamp(44px,13vw,72px);margin:2px 0 8px}
   #equipment{font-size:17px}
+  #muscles{font-size:15px;gap:0 12px}
+  #muscles li{gap:6px}
+  #muscles li::before{width:11px;height:11px}
   .controls{grid-row:4;width:auto;padding-bottom:10px}
   #hint{text-align:center}
   #areas{grid-row:5}
   #strip{grid-row:6}
-  canvas{top:164px;height:calc(100% - 164px - 336px)}
+  canvas,#poster{top:164px;height:calc(100% - 164px - 336px)}
   #strip button,#strip img{width:84px;height:84px}
   .use,.licence{grid-template-columns:minmax(0,1fr)}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}

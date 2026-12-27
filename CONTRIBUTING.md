@@ -73,7 +73,7 @@ npm start                          # the demo on http://localhost:8080
 Keep it to one exercise or one topic. Include
 
 - the code in `source/`,
-- the files that `build.py` wrote for this exercise: `data/<id>.bin` and its line in `data/index.json`,
+- the files that `build.py` wrote for this exercise: `data/<id>.bin.gz` and its line in `data/index.json`,
 - for a new exercise, the picture in `demo/thumbs/` and the row in `docs/EXERCISES.md`,
 - a screenshot or a short recording in the description.
 
