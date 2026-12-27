@@ -11,12 +11,12 @@ export { Figure, LOOKS, repAt };
 export class Player {
   /**
    * data: address of the data folder · exercise: what to show first · autoplay: by default yes, unless the visitor asked for less motion
-   * look, dark, ground, zoom, tide: see Figure.draw · onframe({ u, rep, exercise }): called after every picture
+   * look, dark, ground, accent, body, zoom, tide: see Figure.draw · onframe({ u, rep, exercise }): called after every picture
    */
   static async create(canvas, { data = 'data/', exercise, autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches, onframe, ...options } = {}) {
     const p = new Player();
     Object.assign(p, { canvas, onframe, figure: await Figure.create(canvas, data, exercise), playing: autoplay, seconds: 0, clock: 0, exercise: null });
-    p.#options = { look: 'mirror', dark: false, ground: undefined, zoom: 1, tide: 0.5, azimuth: 0, elevation: 0, speed: 1, ...options };
+    p.#options = { look: 'mirror', dark: false, ground: undefined, accent: undefined, body: undefined, zoom: 1, tide: 0.5, azimuth: 0, elevation: 0, speed: 1, ...options };
     if (exercise) await p.show(exercise);
     p.#listen();
     return p;
@@ -76,9 +76,9 @@ export class Player {
     this.#frame = requestAnimationFrame(tick);
   }
 
-  // look, dark, ground, zoom, tide, azimuth, elevation and speed can be read and set at any time.
+  // look, dark, ground, accent, body, zoom, tide, azimuth, elevation and speed can be read and set at any time.
   static {
-    for (const name of ['look', 'dark', 'ground', 'zoom', 'tide', 'azimuth', 'elevation', 'speed']) {
+    for (const name of ['look', 'dark', 'ground', 'accent', 'body', 'zoom', 'tide', 'azimuth', 'elevation', 'speed']) {
       Object.defineProperty(Player.prototype, name, { get() { return this.#options[name]; }, set(value) { this.#options[name] = value; this.#dirty = true; } });
     }
   }

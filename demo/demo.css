@@ -1,6 +1,6 @@
 @font-face{font-family:Anybody;src:url(fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
 @font-face{font-family:"Instrument Sans";src:url(fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
-:root{color-scheme:light dark;--page:light-dark(#f2f1ec,#0b0c19);--ink:light-dark(#16161d,#f2f1ec);--soft:light-dark(#55555f,#b4b3bc);--panel:light-dark(#e4e2da,#1d1e2e);--orange:#ff5b3a;--gutter:max(5vw,16px)}
+:root{color-scheme:light dark;--page:light-dark(#f2f1ec,#0b0c19);--ink:light-dark(#16161d,#f2f1ec);--panel:light-dark(#e4e2da,#1d1e2e);--orange:#ff5b3a;--gutter:max(5vw,16px)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -12,16 +12,15 @@ button{font:inherit;font-weight:600;color:inherit;border:0;cursor:pointer;min-he
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 
 /* The stage. Its colours belong to the ground the visitor picks, not to the light or dark theme. */
-#stage{--ground:#2536e0;--on:#fff;--veil:#ffffff2e;position:relative;height:100vh;height:100svh;min-height:660px;max-height:1100px;background:var(--ground);color:var(--on);overflow:hidden;display:grid;grid-template:auto 1fr auto auto auto/minmax(0,1fr) auto;padding:18px var(--gutter) 0;column-gap:24px}
-#stage[data-ground=light]{--ground:#f2f1ec;--on:#16161d;--veil:#16161d1c}
-#stage[data-ground=dark]{--ground:#0b0c19;--on:#f2f1ec;--veil:#ffffff24}
-canvas,#poster{position:absolute;left:0;top:0;width:100%;height:calc(100% - 178px)}
+#stage{--ground:#2536e0;--on:#fff;--veil:color-mix(in srgb,var(--on) 18%,transparent);--panel-ground:color-mix(in srgb,var(--on) 14%,var(--ground));position:relative;height:100vh;height:100svh;min-height:680px;max-height:1100px;background:var(--ground);color:var(--on);overflow:hidden;display:grid;grid-template:auto 1fr auto auto auto/minmax(0,1fr) auto;padding:18px var(--gutter) 0;column-gap:24px}
+canvas,#poster{position:absolute;left:0;top:0;width:100%;height:calc(100% - 212px)}
 canvas{cursor:grab;opacity:0;transition:opacity .3s}
 .poster #poster{background:url(poster.webp) center/contain no-repeat}
 canvas.ready{opacity:1}
 canvas:active{cursor:grabbing}
 canvas:focus-visible{outline-offset:-6px}
 #stage>:not(canvas,#poster){position:relative;z-index:1}
+#stage>.controls:not(canvas,#poster){z-index:2}
 header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
 h1{font-size:19px;line-height:1.2;font-weight:700}
 nav{display:flex;gap:22px;pointer-events:auto}
@@ -34,9 +33,9 @@ nav a:hover{text-decoration:underline}
 #muscles li{display:flex;align-items:center;gap:8px}
 #muscles li::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--orange)}
 #muscles .helps{font-weight:400}
-#muscles .helps::before{background:#ffb5a1}
+#muscles .helps::before{background:color-mix(in srgb,var(--orange) 46%,#fff)}
 #hint{font-weight:600;pointer-events:none}
-.controls{align-self:end;padding-bottom:22px;display:grid;gap:10px;width:min(400px,31vw)}
+.controls{align-self:end;position:relative;padding-bottom:22px;display:grid;gap:10px;width:min(400px,31vw)}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #seek{flex:1;height:44px;margin:0;accent-color:var(--orange);cursor:pointer}
 .controls button{background:var(--veil);border-radius:22px;padding:0 16px}
@@ -44,24 +43,40 @@ nav a:hover{text-decoration:underline}
 .round svg{width:20px;height:20px;fill:currentColor}
 .controls [aria-pressed=true]{background:var(--on);color:var(--ground)}
 .group{display:flex;gap:4px}
-#looks{background:var(--veil);border-radius:22px}
+#looks,.controls #paint{background:var(--veil);border-radius:22px}
 #looks button:not([aria-pressed=true]){background:none}
 #looks button{padding:0 13px}
-#grounds{gap:8px}
-#grounds button{width:44px;padding:0;background:var(--swatch);box-shadow:0 0 0 1.5px var(--on) inset}
-#grounds button[aria-pressed=true]{background:var(--swatch);box-shadow:0 0 0 1.5px var(--on) inset,0 0 0 3px var(--ground),0 0 0 5.5px var(--on)}
-#areas{grid-column:1/-1;margin-inline:calc(-1*var(--gutter));padding:0 var(--gutter);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.controls [aria-expanded=true]{outline:2px solid var(--on)}
+#colours{position:absolute;right:0;bottom:calc(100% + 4px);z-index:2;background:var(--panel-ground);border-radius:24px;padding:14px 18px;display:grid;gap:8px;width:min(330px,100%)}
+#colours[hidden]{display:none}
+#colours p{font-weight:600;font-size:15px;line-height:1.2}
+#colours .group{gap:8px}
+.controls #colours button.swatch,#colours input{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 1.5px var(--on) inset;cursor:pointer}
+.controls #colours .swatch[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--on) inset,0 0 0 3px var(--panel-ground),0 0 0 5.5px var(--on)}
+#colours input{appearance:none;overflow:hidden;background:conic-gradient(#ff4d4d,#ffd21a,#38c768,#22b8e6,#5a4dff,#ff4db8,#ff4d4d)}
+#colours input::-webkit-color-swatch-wrapper{padding:0}
+#colours input::-webkit-color-swatch{border:0;opacity:0}
+#colours input::-moz-color-swatch{border:0;opacity:0}
+#colours input.swatch[aria-pressed=true]{background:var(--swatch)}
+.controls #colours .plain{justify-self:start;margin-top:2px}
+#find{grid-column:1/-1;display:flex;gap:10px;margin-right:calc(-1*var(--gutter))}
+#search{flex:none;width:230px;height:44px;border:0;border-radius:22px;padding:0 18px;font:inherit;font-weight:600;color:inherit;background:var(--veil)}
+#search::placeholder{color:inherit;opacity:.85}
+#areas{flex:1;padding-right:var(--gutter);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 #areas::-webkit-scrollbar{display:none}
 #areas button{flex:none;background:none;border-radius:22px;padding:0 15px}
 #areas button:hover{background:var(--veil)}
 #areas [aria-pressed=true]{background:var(--on);color:var(--ground)}
 #strip{grid-column:1/-1;margin-inline:calc(-1*var(--gutter));padding:6px var(--gutter) 14px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--veil) transparent}
 #strip [hidden]{display:none}
-#strip button:not([hidden]){flex:none;width:104px;height:104px;padding:0;border-radius:20px;background:var(--veil);display:block}
-#strip img{width:104px;height:104px;display:block}
+#strip button:not([hidden]){flex:none;width:116px;min-height:0;padding:0 7px 9px;border-radius:20px;background:var(--veil);display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.15;text-align:center}
+#strip img{width:92px;height:92px;display:block}
+#strip span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.3em;text-wrap:balance}
+#strip:not([hidden]),#nothing:not([hidden]){height:162px}
+#nothing{grid-column:1/-1;display:grid;align-content:center;font-weight:600}
+#nothing[hidden]{display:none}
 #strip button:hover{background:color-mix(in srgb,var(--on) 28%,transparent)}
-#strip [aria-pressed=true]{background:var(--on)}
-#stage[data-ground=blue] #strip [aria-pressed=true]{background:#0b0c19}
+#strip button[aria-pressed=true]:not([hidden]){background:#0b0c19;color:#fff;box-shadow:0 0 0 2px var(--on) inset}
 
 main>*{padding-inline:var(--gutter)}
 main,footer>*{max-width:1400px;margin-inline:auto}
@@ -99,10 +114,16 @@ footer .big{margin-inline:max(0px,calc((100% - 1400px)/2))}
   #muscles li::before{width:11px;height:11px}
   .controls{grid-row:4;width:auto;padding-bottom:10px}
   #hint{text-align:center}
-  #areas{grid-row:5}
-  #strip{grid-row:6}
-  canvas,#poster{top:164px;height:calc(100% - 164px - 336px)}
-  #strip button,#strip img{width:84px;height:84px}
+  #find{grid-row:5}
+  #strip,#nothing{grid-row:6}
+  #looks button{padding:0 11px}
+  .controls #paint{padding:0 13px}
+  #colours{top:calc(100% - 130px);bottom:auto;width:100%;padding:12px 16px}
+  canvas,#poster{top:150px;height:calc(100% - 150px - 308px)}
+  #search{width:128px;padding:0 14px}
+  #strip button:not([hidden]){width:104px}
+  #strip img{width:70px;height:70px}
+  #strip:not([hidden]),#nothing:not([hidden]){height:140px}
   .use,.licence{grid-template-columns:minmax(0,1fr)}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   pre{font-size:13px;padding-inline:18px}

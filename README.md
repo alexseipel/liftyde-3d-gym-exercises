@@ -6,7 +6,7 @@ A 3D figure that performs 100 gym exercises in the browser. You can turn it, slo
 
 ![The figure doing a squat, a pull-up and a bench press, one in each look](docs/figure.webp)
 
-Working muscles are orange, helping ones pale orange. The figure breathes, keeps its feet on the floor and its hands on the bar, and no two repetitions take exactly the same time.
+Working muscles are orange, helping ones pale orange, or whatever colour you like. The figure breathes, keeps its feet on the floor and its hands on the bar, and no two repetitions take exactly the same time.
 
 ## Quick start
 
@@ -40,6 +40,8 @@ player.seek(0.5);
 | `look` | `'mirror'` | `'mirror'`, `'outline'` or `'contour'` |
 | `dark` | `false` | Colours for a dark page |
 | `ground` | `#f2f1ec`, dark `#0b0c19` | Background as `#rrggbb` |
+| `accent` | `#ff5b3a` | Colour of the working muscles. The helping ones get a paler shade of it |
+| `body` | `#ffffff` | Colour of the rest of the body |
 | `speed` | `1` | |
 | `zoom` | `1` | Above 1 is closer |
 | `azimuth`, `elevation` | `0` | Degrees, added to the exercise's own camera |

@@ -63,10 +63,11 @@ export class Figure {
   /**
    * Draws one picture.
    * u: moment of the rep, 0 to 1 · look: one of LOOKS · dark: light or dark room · ground: background as '#rrggbb'
+   * accent: the working muscles · body: the rest of the skin, both as '#rrggbb'
    * azimuth, elevation: degrees added to the exercise's own camera · zoom: above 1 is closer
    * tide: height of the blue in the contour look, 0 to 1 · time: seconds, moves its rings and waves
    */
-  draw({ u = 0, look = 'mirror', dark = false, ground = dark ? GROUND.dark : GROUND.light, azimuth = 0, elevation = 0, zoom = 1, tide = 0.5, time = 0 } = {}) {
+  draw({ u = 0, look = 'mirror', dark = false, ground = dark ? GROUND.dark : GROUND.light, accent = '#ff5b3a', body = '#ffffff', azimuth = 0, elevation = 0, zoom = 1, tide = 0.5, time = 0 } = {}) {
     const { gl, canvas, current, programs: P } = this, w = canvas.width, h = canvas.height;
     if (!current || !w || !h) return;
     const { exercise: e, motion } = current;
@@ -75,7 +76,7 @@ export class Figure {
     this.dark = dark ? 1 : 0;
     const bits = (names) => names.reduce((a, n) => a | (1 << this.index.muscles.indexOf(n)), 0) >>> 0;
     this.common = {
-      ...view, uJoints: this.joints, uDark: this.dark, uLook: LOOKS.indexOf(look), uGround: rgb(ground), uTime: time, uHeight: h, uTide: tide * 1.8, uMirrored: 0, uHull: 0,
+      ...view, uJoints: this.joints, uDark: this.dark, uLook: LOOKS.indexOf(look), uGround: rgb(ground), uAccent: rgb(accent), uBody: rgb(body), uTime: time, uHeight: h, uTide: tide * 1.8, uMirrored: 0, uHull: 0,
       uSpacing: Math.max(0.015, 13 / h), uFeet: e.feet.flatMap(([x, y]) => [x, y - 0.07]), uWorking: bits(e.working), uHelping: bits(e.helping),
       uLife: [motion.breath(u) * e.breathDepth, motion.effort(u)],
     };

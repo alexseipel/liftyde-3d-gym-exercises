@@ -80,9 +80,11 @@ out vec2 vUV;
 void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); vUV = p; gl_Position = vec4(p*2.-1., 1., 1.); }`;
 
 const COMMON = HEAD + `
-uniform vec3 uEye, uRight, uUp, uForward, uGround; uniform float uDark, uMirrored, uHeight; uniform int uLook;
-const vec3 COBALT = vec3(.145,.212,.878), ORANGE = vec3(1.,.357,.227), CHALK = vec3(.949,.945,.925), INK = vec3(.086,.086,.114);
+uniform vec3 uEye, uRight, uUp, uForward, uGround, uAccent, uBody; uniform float uDark, uMirrored, uHeight; uniform int uLook;
+const vec3 COBALT = vec3(.145,.212,.878), CHALK = vec3(.949,.945,.925), INK = vec3(.086,.086,.114);
 vec3 tone(vec3 light, vec3 dark){ return mix(light, dark, uDark); }
+vec3 pale(float k){ return mix(vec3(1.), uAccent, k); }              // the colour of the working muscles, thinned with white
+vec3 shaded(vec3 c){ return .8*pow(c, vec3(1.4)); }                  // the same colour on the side without light
 // 0 to 1 across one pixel, wherever e passes zero: a hard edge without stairs.
 float over(float e){ return clamp(.5 + e/max(fwidth(e), 1e-4), 0., 1.); }
 // The mirror image, as on a polished floor: whole, faint, and fainter with depth and towards the lower edge. It should be noticed second, never first.
@@ -103,8 +105,8 @@ vec3 contour(vec3 n, float facing, float working, float helping){
   vec3 above = tone(mix(vec3(.985,.982,.97), vec3(.42,.45,.66), ink), mix(vec3(.105,.12,.27), vec3(.76,.80,1.), bright*.95));
   vec3 below = tone(mix(COBALT, vec3(.86,.88,1.), bright*.85), mix(COBALT*.80, vec3(.80,.84,1.), bright*.92));
   vec3 c = mix(above, below, wet);
-  c = mix(c, mix(tone(vec3(.96,.66,.58), vec3(.70,.33,.30)), tone(vec3(1.,.90,.86), vec3(1.,.72,.64)), bright*.8), helping);
-  c = mix(c, mix(ORANGE, vec3(1.,.90,.84), bright*.8), working);
+  c = mix(c*uBody, mix(tone(.96*pale(.5), .70*pale(.75)), tone(pale(.16), pale(.45)), bright*.8), helping);
+  c = mix(c, mix(uAccent, pale(.16), bright*.8), working);
   c = mix(c, vec3(1.), (1.-smoothstep(1.2, 2.2, abs(tide)/px))*(1.-working)*uDark);
   return mix(c, tone(mix(INK, COBALT, .35), vec3(.018,.02,.05)), (1.-smoothstep(.16, .34, facing))*tone(vec3(.55), vec3(.80)).x);
 }
@@ -116,12 +118,12 @@ void main(){
   if(uLook == 0){
     vec3 groove = mix(tone(vec3(.845,.85,.885), vec3(.78,.79,.85)), tone(vec3(.53,.545,.62), vec3(.36,.375,.47)), shade);
     vec3 muscle = mix(tone(vec3(1.), vec3(.95,.955,.98)), tone(vec3(.655,.67,.735), vec3(.47,.485,.58)), shade);
-    c = mix(groove, muscle, over(vEdge));
-    c = mix(c, mix(vec3(1.,.71,.63), vec3(.80,.47,.44), shade), helping);
-    c = mix(c, mix(ORANGE, vec3(.80,.20,.10), shade), working);
+    c = mix(groove, muscle, over(vEdge))*uBody;
+    c = mix(c, mix(pale(.46), shaded(pale(.46)), shade), helping);
+    c = mix(c, mix(uAccent, shaded(uAccent), shade), working);
   } else {
-    c = mix(tone(CHALK, vec3(.115,.12,.19)), tone(vec3(.86,.855,.82), vec3(.16,.17,.26)), shade);
-    c = mix(c, tone(vec3(1.,.74,.67), vec3(.50,.25,.25)), helping); c = mix(c, ORANGE, working);
+    c = mix(tone(CHALK, vec3(.115,.12,.19)), tone(vec3(.86,.855,.82), vec3(.16,.17,.26)), shade)*uBody;
+    c = mix(c, tone(pale(.41), .5*pale(.75)), helping); c = mix(c, uAccent, working);
     float e = fwidth(vEdge);                                               // a line around every muscle
     c = mix(c, tone(INK, CHALK), (1.-smoothstep(.55, 1.35, abs(vEdge)/max(e, 1e-5)))*.62*step(e, .4)*smoothstep(.15, .4, facing));
   }

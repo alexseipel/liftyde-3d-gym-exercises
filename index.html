@@ -25,7 +25,7 @@
 <script type="module" src="demo/demo.js"></script>
 </head>
 <body>
-<section id="stage" data-ground="blue">
+<section id="stage">
   <div id="poster" aria-hidden="true"></div>
   <canvas id="canvas" tabindex="0" aria-label="The figure doing the chosen exercise. Drag or use the arrow keys to turn it."></canvas>
   <header>
@@ -46,11 +46,16 @@
     </div>
     <div class="row">
       <div class="group" id="looks" role="group" aria-label="Look"></div>
-      <div class="group" id="grounds" role="group" aria-label="Background"></div>
+      <button id="paint" aria-expanded="false" aria-controls="colours">Colours</button>
     </div>
+    <div id="colours" role="group" aria-label="Colours" hidden></div>
   </div>
-  <div id="areas" role="group" aria-label="Part of the body"></div>
+  <div id="find">
+    <input id="search" type="search" placeholder="Search" aria-label="Search by name, equipment or muscle" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <div id="areas" role="group" aria-label="Part of the body"></div>
+  </div>
   <div id="strip" role="group" aria-label="Exercises"></div>
+  <p id="nothing" role="status" hidden>No exercise matches that. <a href="https://github.com/alexseipel/liftyde-3d-gym-exercises/blob/main/CONTRIBUTING.md">Build it yourself</a></p>
 </section>
 
 <main>
