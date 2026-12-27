@@ -1,4 +1,4 @@
-import { Player } from '../src/player.js';
+import { Player, PEOPLE } from '../src/player.js';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), canvas = $('canvas');
@@ -7,6 +7,8 @@ const COLOURS = {       // what can be painted, with a few suggestions each. The
   accent: ['Working muscles', { Orange: '#ff653f', Yellow: '#ffc21a', Green: '#25c26e', Pink: '#ff4f9a' }],
   body: ['Body', { White: '#ffffff', Sand: '#edbd97', Brown: '#9a6446', Steel: '#a9bbdd' }],
 };
+let person = 'man';
+const picture = (id) => `demo/thumbs/${person === 'man' ? '' : person + '/'}${id}.webp`;
 const colours = {}, snippet = $('snippet').textContent;
 const LOOKS = { mirror: 'Mirror', outline: 'Outline', contour: 'Contour' };
 const AREAS = {
@@ -26,7 +28,7 @@ try {
   player = await Player.create(canvas, { exercise: first, ground: COLOURS.ground[1].Blue, onframe: ({ u }) => { if (document.activeElement !== $('seek') || player?.playing) $('seek').value = u; } });
   start();
   canvas.classList.add('ready');
-  $('hint').textContent = 'Drag the figure to turn it';
+  $('hint').textContent = 'Drag to turn';
   setTimeout(() => $('poster').remove(), 400);
 } catch (error) {
   console.error(error);
@@ -35,7 +37,7 @@ try {
 
 function buildStrip(exercises) {
   // Only the pictures in or near view are loaded. Browsers do not all manage this by themselves in a row that scrolls sideways.
-  const near = new IntersectionObserver((seen) => { for (const { isIntersecting, target } of seen) if (isIntersecting) { target.src = `demo/thumbs/${target.dataset.id}.webp`; near.unobserve(target); } }, { root: $('strip'), rootMargin: '0px 600px' });
+  const near = new IntersectionObserver((seen) => { for (const { isIntersecting, target } of seen) if (isIntersecting) { target.src = picture(target.dataset.id); near.unobserve(target); } }, { root: $('strip'), rootMargin: '0px 600px' });
   for (const [id, e] of Object.entries(exercises)) {
     const b = element('button'), img = element('img');
     b.dataset.value = id; b.title = e.name; img.dataset.id = id; img.alt = `${e.name}, ${e.equipment.toLowerCase()}`; img.width = img.height = 92;
@@ -100,9 +102,20 @@ function paint(what, colour) {
   showSnippet();
 }
 
+/** Man or woman, on the stage and in the small pictures. */
+async function setPerson(name) {
+  const before = person;
+  person = name; press($('people'), name);
+  for (const img of $('strip').querySelectorAll('img[src]')) img.src = picture(img.dataset.id);
+  if (!player) return;
+  showSnippet();
+  try { await player.setPerson(name); player.draw(); $('hint').textContent = 'Drag to turn'; } catch (error) { console.error(error); $('hint').textContent = 'The other figure could not be loaded'; if (before !== name && person === name) setPerson(before); }
+}
+
 /** The code to copy shows what is on the stage. */
 function showSnippet() {
   const first = (what) => Object.values(COLOURS[what][1])[0], options = [`exercise: '${player.exercise.id}'`];
+  if (person !== 'man') options.push(`person: '${person}'`);
   if (player.look !== 'mirror') options.push(`look: '${player.look}'`);
   if (player.dark) options.push('dark: true');
   for (const what of Object.keys(COLOURS)) if (colours[what] && colours[what] !== first(what)) options.push(`${what}: '${colours[what]}'`);
@@ -117,6 +130,8 @@ function setLook(name) {
 }
 
 function buildControls() {
+  for (const name of Object.keys(PEOPLE)) { const b = element('button', name[0].toUpperCase() + name.slice(1)); b.dataset.value = name; b.onclick = () => setPerson(name); b.onpointerenter = () => player?.figure.preparePerson(name).catch(() => {}); $('people').append(b); }
+  press($('people'), person);
   for (const [value, label] of Object.entries(LOOKS)) { const b = element('button', label); b.dataset.value = value; b.onclick = () => setLook(value); $('looks').append(b); }
   for (const [what, [title, list]] of Object.entries(COLOURS)) {
     const group = element('div', '', 'group'), own = element('input', '', 'swatch');
@@ -138,6 +153,7 @@ function buildControls() {
 
 function start() {
   for (const what of Object.keys(COLOURS)) paint(what, colours[what]);      // somebody may have picked one while the figure was loading
+  if (person !== 'man') setPerson(person);
   setPlaying(player.playing);
   $('play').onclick = () => setPlaying(!player.playing);
   $('slow').onclick = () => { const slow = player.speed === 1; player.speed = slow ? 0.35 : 1; $('slow').setAttribute('aria-pressed', slow); };

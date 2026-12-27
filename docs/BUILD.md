@@ -11,7 +11,7 @@ python3.13 -m venv .venv
 .venv/bin/pip install -r source/requirements.txt
 
 .venv/bin/python source/build.py barbell-squat plank     # these two
-.venv/bin/python source/build.py --all                   # the figure and all exercises, about six minutes on four cores
+.venv/bin/python source/build.py --all                   # both figures and all exercises, about six minutes on four cores
 .venv/bin/python source/build.py --all --check           # writes nothing, compares with data/
 ```
 
@@ -34,6 +34,8 @@ source/figure.blend ───┴─ scene.py ── export.py ─── 13 key p
 5. **File** (`build.py`). Puts all numbers into one binary file per exercise and the description into `data/index.json`. [FORMAT.md](FORMAT.md) explains both.
 
 `figure.blend` is the starting point and not made by code in this repository. You can open it in Blender. `build.py --all` also writes the body from it to `data/figure.bin.gz`.
+
+`figure-woman.blend` is the second figure. Exercises are always built with the man. She has her joints in the same places, touches benches and floors with the same surfaces, and takes over his motions as they are, so an exercise is written only once. `build.py figure woman` writes both bodies and stops if one of her joints is not where his is.
 
 ## Make your own exercise
 
@@ -79,7 +81,7 @@ As an example, a warm-up: lift a stick from the thighs to over the head with str
 await Player.create(canvas, { exercise: 'stick-overhead-reach' });
 ```
 
-The demo page lists it as well: run `npm start` and open http://localhost:8080/#stick-overhead-reach. Its button needs a small picture, which `node tools/thumbs.cjs stick-overhead-reach` makes (needs [Playwright](https://playwright.dev)).
+The demo page lists it as well: run `npm start` and open http://localhost:8080/#stick-overhead-reach. Its button needs a small picture of the man and one of the woman, which `node tools/thumbs.cjs stick-overhead-reach` makes (needs [Playwright](https://playwright.dev)).
 
 **4. Give it some life.** Without an entry in `source/manner.py` the figure breathes and shifts its weight a little. An entry says more, for example that the head follows the bar. Most exercises take a family such as `CURL`, `PRESS` or `HINGE` and change one or two things. All words are explained at the top of that file.
 

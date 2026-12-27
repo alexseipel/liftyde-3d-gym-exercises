@@ -3,19 +3,19 @@
 //   const player = await Player.create(document.querySelector('canvas'), { data: 'data/', exercise: 'barbell-squat' });
 //   player.look = 'outline'; player.speed = 0.35; player.pause(); player.seek(0.5);
 
-import { Figure, LOOKS } from './figure.js';
+import { Figure, LOOKS, PEOPLE } from './figure.js';
 import { repAt } from './motion.js';
 
-export { Figure, LOOKS, repAt };
+export { Figure, LOOKS, PEOPLE, repAt };
 
 export class Player {
   /**
-   * data: address of the data folder · exercise: what to show first · autoplay: by default yes, unless the visitor asked for less motion
+   * data: address of the data folder · exercise: what to show first · person: 'man' or 'woman' · autoplay: by default yes, unless the visitor asked for less motion
    * look, dark, ground, accent, body, zoom, tide: see Figure.draw · onframe({ u, rep, exercise }): called after every picture
    */
-  static async create(canvas, { data = 'data/', exercise, autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches, onframe, ...options } = {}) {
+  static async create(canvas, { data = 'data/', exercise, person = 'man', autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches, onframe, ...options } = {}) {
     const p = new Player();
-    Object.assign(p, { canvas, onframe, figure: await Figure.create(canvas, data, exercise), playing: autoplay, seconds: 0, clock: 0, exercise: null });
+    Object.assign(p, { canvas, onframe, figure: await Figure.create(canvas, data, exercise, person), playing: autoplay, seconds: 0, clock: 0, exercise: null });
     p.#options = { look: 'mirror', dark: false, ground: undefined, accent: undefined, body: undefined, zoom: 1, tide: 0.5, azimuth: 0, elevation: 0, speed: 1, ...options };
     if (exercise) await p.show(exercise);
     p.#listen();
@@ -33,6 +33,10 @@ export class Player {
     this.exercise = { id, ...exercise };
     this.seconds = 0; this.azimuth = 0; this.elevation = 0;
   }
+
+  /** Who does the exercises, 'man' or 'woman'. */
+  get person() { return this.figure.person; }
+  async setPerson(person) { await this.figure.setPerson(person); this.#dirty = true; }
 
   play() { this.playing = true; }
   pause() { this.playing = false; }

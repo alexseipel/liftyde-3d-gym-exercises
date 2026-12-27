@@ -49,7 +49,7 @@ npm start                          # the demo on http://localhost:8080
 1. See whether it is in [the list](docs/EXERCISES.md) or somebody is already working on it in the [issues](https://github.com/alexseipel/liftyde-3d-gym-exercises/issues). If not, open an issue so that nobody does it twice.
 2. Follow [Make your own exercise](docs/BUILD.md#make-your-own-exercise). It builds one from the first line to the finished animation. Often the quickest way is to start from a similar exercise.
 3. Name it like the others: equipment first where the exercise exists with several (`dumbbell-curl`, `barbell-curl`), otherwise just the name (`plank`). Small letters, hyphens, singular.
-4. Make the small picture for the demo page (needs [Playwright](https://playwright.dev)):
+4. Look at it in the demo with both figures, the man and the woman, and make their small pictures (needs [Playwright](https://playwright.dev)):
 
    ```sh
    node tools/thumbs.cjs your-exercise
@@ -74,7 +74,7 @@ Keep it to one exercise or one topic. Include
 
 - the code in `source/`,
 - the files that `build.py` wrote for this exercise: `data/<id>.bin.gz` and its line in `data/index.json`,
-- for a new exercise, the picture in `demo/thumbs/` and the row in `docs/EXERCISES.md`,
+- for a new exercise, the pictures in `demo/thumbs/` and `demo/thumbs/woman/` and the row in `docs/EXERCISES.md`,
 - a screenshot or a short recording in the description.
 
 Please leave out files of exercises you did not mean to change.

@@ -19,7 +19,8 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
-FIGURE = Path(__file__).resolve().parent / 'figure.blend'
+FIGURE = Path(__file__).resolve().parent / 'figure.blend'              # the man. All exercises are posed with him
+WOMAN = FIGURE.with_name('figure-woman.blend')                         # has her joints in the same places, so his motions fit her
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 rad = math.radians
 
@@ -124,13 +125,14 @@ def sphere(bm, at, r, n=16, m=10):
 
 
 class Scene:
-    def __init__(self, key, spec):
-        bpy.ops.wm.open_mainfile(filepath=str(FIGURE))
+    def __init__(self, key, spec, figure=FIGURE):
+        bpy.ops.wm.open_mainfile(filepath=str(figure))
         self.key, self.spec = key, spec
         self.sc = bpy.context.scene
         self.rig = bpy.data.objects['Rig']
         self.body = bpy.data.objects['Figure']
         self.shoes = [bpy.data.objects[f'{n} {s}'] for n in ('Shoe', 'Sole') for s in 'lr']
+        self.hair = bpy.data.objects.get('Hair')
         # What depends on the body rather than on the exercise: how it lies on a bench, how far it leans back, how wide it grips.
         self.fit = json.loads(self.sc['fit'])
         self.GRIP = self.fit['grip']

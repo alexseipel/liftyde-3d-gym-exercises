@@ -1,5 +1,5 @@
 // The small pictures of the demo page, with a transparent ground. Needs Playwright with Chromium: npm install --no-save playwright && npx playwright install chromium
-//   node tools/thumbs.cjs burpee sit-up      these two
+//   node tools/thumbs.cjs burpee sit-up      these two, with the man and with the woman
 //   node tools/thumbs.cjs                    all that are missing
 //   node tools/thumbs.cjs --poster           demo/poster.webp, which stands in for the figure while the page loads
 const { chromium } = require('playwright');
@@ -9,9 +9,9 @@ const root = path.resolve(__dirname, '..'), folder = path.join(root, 'demo/thumb
 const TYPE = { '.js': 'text/javascript', '.json': 'application/json' };
 
 /** Runs in the page: { id: picture as base64 }. */
-async function draw({ ids, width, height, scale, options }) {
+async function draw({ ids, person, width, height, scale, options }) {
   const { Figure } = await import('/src/figure.js');
-  const out = {}, big = Object.assign(document.createElement('canvas'), { width: width * scale, height: height * scale }), figure = await Figure.create(big, '/data/');
+  const out = {}, big = Object.assign(document.createElement('canvas'), { width: width * scale, height: height * scale }), figure = await Figure.create(big, '/data/', undefined, person);
   const small = () => Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true });
   const shot = (u, ground) => {
     figure.draw({ u, ground, ...options });
@@ -42,8 +42,7 @@ const POSTER = { width: 960, height: 1200, scale: 2, options: { look: 'mirror', 
 (async () => {
   const known = Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'data/index.json'))).exercises);
   const poster = process.argv[2] === '--poster';
-  const ids = poster ? ['barbell-squat'] : process.argv.length > 2 ? process.argv.slice(2) : known.filter((id) => !fs.existsSync(path.join(folder, `${id}.webp`)));
-  const wrong = ids.filter((id) => !known.includes(id));
+  const wanted = poster ? ['barbell-squat'] : process.argv.slice(2), wrong = wanted.filter((id) => !known.includes(id));
   if (wrong.length) throw new Error(`Not in data/index.json: ${wrong.join(', ')}`);
   const server = http.createServer((request, response) => fs.readFile(path.join(root, request.url), (error, data) => {
     response.writeHead(error ? 404 : 200, { 'content-type': TYPE[path.extname(request.url)] ?? 'application/octet-stream' });
@@ -52,9 +51,14 @@ const POSTER = { width: 960, height: 1200, scale: 2, options: { look: 'mirror', 
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/package.json`);
-  for (const [id, data] of Object.entries(await page.evaluate(draw, { ids, ...(poster ? POSTER : THUMB) }))) {
-    fs.writeFileSync(poster ? path.join(root, 'demo/poster.webp') : path.join(folder, `${id}.webp`), Buffer.from(data, 'base64'));
-    console.log(id);
+  for (const person of poster ? ['man'] : ['man', 'woman']) {
+    const file = (id) => (poster ? path.join(root, 'demo/poster.webp') : path.join(folder, person === 'man' ? '' : person, `${id}.webp`));
+    const ids = wanted.length ? wanted : known.filter((id) => !fs.existsSync(file(id)));
+    for (const [id, data] of Object.entries(await page.evaluate(draw, { ids, person, ...(poster ? POSTER : THUMB) }))) {
+      fs.mkdirSync(path.dirname(file(id)), { recursive: true });
+      fs.writeFileSync(file(id), Buffer.from(data, 'base64'));
+      console.log(person, id);
+    }
   }
   await browser.close();
   server.close();

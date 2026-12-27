@@ -37,7 +37,7 @@ EXERCISES = {
     'backext': dict(id='back-extension', name='Back extension', equipment='Bodyweight', working=['lower back'], helping=['glutes', 'hamstrings'],
         beats=DOWN_FIRST, az=122, el=12, at=(0, -.05, .78), dist=9.4, lens=92),
     'bodysquat': dict(id='bodyweight-squat', name='Squat', equipment='Bodyweight', working=['quads'], helping=['glutes'],
-        beats=DOWN_FIRST, az=58, el=9, at=(0, -.1, .86), dist=8.2, lens=95),
+        beats=DOWN_FIRST, az=58, el=9, at=(0, -.1, .86), dist=8.6, lens=95),
     'bodylunge': dict(id='bodyweight-lunge', name='Lunge', equipment='Bodyweight', working=['quads', 'glutes'], helping=['inner thighs'],
         beats=DOWN_FIRST, az=66, el=8, at=(0, -.36, .84), dist=9.0, lens=95),
     'glutebridge': dict(id='glute-bridge', name='Glute bridge', equipment='Bodyweight', working=['glutes'], helping=['hamstrings'],

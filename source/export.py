@@ -45,7 +45,7 @@ def weld(p, n):
 
 
 def figure(s):
-    """The body at rest with its four strongest bones per point, and the shoes. Array names as in docs/FORMAT.md."""
+    """The body at rest with its four strongest bones per point, the shoes and the hair. Array names as in docs/FORMAT.md."""
     me = s.body.data
     n = len(me.vertices)
 
@@ -66,17 +66,21 @@ def figure(s):
                joint=joint, weight=weight.astype(np.uint8), muscle=read(me.attributes['muscle'].data, 'value', n, np.int32).astype(np.uint8),
                edge=i8(read(me.attributes['edge'].data, 'value', n) / .03), index=read(me.loop_triangles, 'vertices', len(me.loop_triangles) * 3, np.int64).astype('<u2'))
     # Shoes: one bone for each point, the foot or, in front of the ball, the toes. Soles are marked with 128.
+    # Hair is stored with them, because it is drawn the same way: dark, and moved by one bone, the head.
     shoes, base = [], 0
-    for o in s.shoes:
-        side = o.name[-1]
+    for o in s.shoes + [s.hair] * bool(s.hair):
         o.modifiers['Armature'].show_viewport = False
         for m in o.modifiers:
             if m.type == 'SUBSURF':
                 m.levels = 1
         bpy.context.view_layer.update()
         p, q, idx = weld(*triangles(o))
-        front = p[:, 1] < s.rig.data.bones[f'ball_{side}'].head_local.y - .005
-        j = np.where(front, bones.index(f'ball_{side}'), bones.index(f'foot_{side}')) + (128 if o.name.startswith('Sole') else 0)
+        if o == s.hair:
+            j = np.full(len(p), bones.index('head'))
+        else:
+            side = o.name[-1]
+            front = p[:, 1] < s.rig.data.bones[f'ball_{side}'].head_local.y - .005
+            j = np.where(front, bones.index(f'ball_{side}'), bones.index(f'foot_{side}')) + (128 if o.name.startswith('Sole') else 0)
         shoes.append((p, q, j.astype(np.uint8), idx + base))
         base += len(p)
     p, q, j, idx = (np.concatenate(a) for a in zip(*shoes))

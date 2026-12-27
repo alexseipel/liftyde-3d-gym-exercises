@@ -2,7 +2,8 @@
 """Builds the files in data/ from the code in this folder.
 
     python source/build.py barbell-squat plank      these two exercises, and their entries in index.json
-    python source/build.py --all                    the figure and all exercises
+    python source/build.py --all                    both figures and all exercises
+    python source/build.py figure woman             only the bodies of the man and the woman
     python source/build.py --all --check            writes nothing, says whether data/ is what the code makes
 
 Needs Python 3.13 and `pip install -r source/requirements.txt`. docs/BUILD.md explains every step.
@@ -17,7 +18,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / 'data'
-FIGURE = 'figure'
+FIGURES = {'figure': 'figure.bin.gz', 'woman': 'figure-woman.bin.gz'}             # their names in index.json, and their files. 'figure' is the man
 
 
 def pack(arrays):
@@ -32,14 +33,20 @@ def pack(arrays):
 
 
 def build(key, manner='calm'):
-    """One exercise, or the figure: (id, bytes of its file, its entry in index.json)."""
+    """One exercise, or one of the figures: (id, bytes of its file, its entry in index.json)."""
     import export
     import life
     from exercises import EXERCISES, Session
-    if key == FIGURE:
+    from scene import WOMAN
+    if key in FIGURES:
         s = Session(next(iter(EXERCISES)))
+        if key == 'woman':
+            joints = {b.name: b.head_local.copy() for b in s.rig.data.bones}
+            s = Session(s.key, figure=WOMAN)
+            away = {b.name: (b.head_local - joints[b.name]).length for b in s.rig.data.bones}
+            assert max(away.values()) < .004, f'She cannot share his motions, joints are elsewhere: {[n for n in away if away[n] >= .004]}'
         data, at = pack(export.figure(s))
-        return FIGURE, data, dict(file='figure.bin.gz', joints=len(s.rig.data.bones), arrays=at)
+        return key, data, dict(file=FIGURES[key], joints=len(s.rig.data.bones), arrays=at)
     s = Session(key)
     e = s.spec
     poses = export.poses(s)                                                      # 1. the key poses
@@ -75,28 +82,25 @@ def main():
     ap.add_argument('--manner', default='calm', help='calm or loose, see manner.py')
     ap.add_argument('--jobs', type=int, default=min(4, os.cpu_count() or 1), help='how many at the same time')
     a = ap.parse_args()
-    keys = {e['id']: k for k, e in EXERCISES.items()}
+    keys = {**{f: f for f in FIGURES}, **{e['id']: k for k, e in EXERCISES.items()}}
     wrong = [i for i in a.ids if i not in keys]
     if wrong or not (a.ids or a.all):
         sys.exit(f"Not known: {', '.join(wrong)}\n" * bool(wrong) + 'Choose from:\n  ' + '\n  '.join(keys))
-    todo = [FIGURE, *EXERCISES] if a.all else [keys[i] for i in a.ids]
+    todo = [*FIGURES, *EXERCISES] if a.all else [keys[i] for i in a.ids]
     index = json.loads((a.out / 'index.json').read_text())
     differs = 0
     with ProcessPoolExecutor(min(a.jobs, len(todo)), multiprocessing.get_context('spawn')) as pool:
         for name, data, entry in pool.map(build, todo, [a.manner] * len(todo)):
             entry = json.loads(json.dumps(entry))
             if a.check:
-                old = index['figure'] if name == FIGURE else index['exercises'].get(name)
+                old = (index if name in FIGURES else index['exercises']).get(name)
                 file = a.out / entry['file']
                 same = file.exists() and gzip.decompress(file.read_bytes()) == data and old == entry
                 differs += not same
                 print(f'{name}: ' + ('identical' if same else 'DIFFERENT'), flush=True)
                 continue
             (a.out / entry['file']).write_bytes(gzip.compress(data, 9, mtime=0))
-            if name == FIGURE:
-                index['figure'] = entry
-            else:
-                index['exercises'][name] = entry
+            (index if name in FIGURES else index['exercises'])[name] = entry
             print(f'{name}: {len(data) // 1024} KB', flush=True)
     if a.check:
         sys.exit(f'{differs} of {len(todo)} are different' if differs else 0)

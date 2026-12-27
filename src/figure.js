@@ -8,6 +8,7 @@ import { createMotion } from './motion.js';
 import { BODY_VERTEX, BODY_FRAGMENT, GEAR_VERTEX, GEAR_FRAGMENT, HULL_FRAGMENT, SCREEN_VERTEX, FLOOR_FRAGMENT } from './shaders.js';
 
 export const LOOKS = ['mirror', 'outline', 'contour'];
+export const PEOPLE = { man: { entry: 'figure', file: 'figure.bin.gz' }, woman: { entry: 'woman', file: 'figure-woman.bin.gz' } };  // entry in index.json, and the file, so that it need not wait for the index
 const GROUND = { light: '#f5f1e9', dark: '#0d0f15' };
 const MATERIALS = { // colour in the light and in the dark room, and how far light may change it
   steel: [[0.56, 0.57, 0.63], [0.60, 0.615, 0.68], 0.45], rubber: [[0.086, 0.086, 0.114], [0.17, 0.175, 0.23], 0.45],
@@ -31,16 +32,19 @@ async function getNumbers(url) {
 }
 
 export class Figure {
-  /** `data` is the address of the data folder, with a slash at the end. `first`, if you know it already, is loaded at the same time as the body. */
-  static async create(canvas, data, first) {
+  /**
+   * `data` is the address of the data folder, with a slash at the end. `first`, if you know it already, is loaded at the same time as the body.
+   * `person`: who does the exercises, 'man' or 'woman'
+   */
+  static async create(canvas, data, first, person = 'man') {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
     if (!gl) throw new Error('This browser has no WebGL2.');
     const f = new Figure();
-    Object.assign(f, { gl, canvas, data, loaded: new Map(), current: null });
+    Object.assign(f, { gl, canvas, data, loaded: new Map(), current: null, bodies: new Map(), joints: new Float32Array(128 * 4), nothing: gl.createVertexArray() });
     f.#compile();                                                      // the graphics card can do this while the files are on their way
-    const index = get(data + 'index.json').then((r) => r.json()).then((i) => { f.index = i; return first && f.load(first); });
-    const [file] = await Promise.all([getNumbers(data + 'figure.bin.gz'), index]);
-    f.#build(file);
+    f.ready = get(data + 'index.json').then((r) => r.json()).then((i) => { f.index = i; });
+    await Promise.all([f.setPerson(person), f.ready.then(() => first && f.load(first))]);
+    for (const p of Object.values(f.programs)) f.#finish(p);
     return f;
   }
 
@@ -58,6 +62,20 @@ export class Figure {
     if (!exercise) throw new Error(`Unknown exercise: ${id}`);
     if (!this.loaded.has(id)) this.loaded.set(id, getNumbers(this.data + exercise.file).then((file) => this.#unpack(exercise, file)));
     try { return await this.loaded.get(id); } catch (error) { this.loaded.delete(id); throw error; }
+  }
+
+  /** Changes who does the exercises: 'man' or 'woman'. Loads the body, unless it is there already. All exercises fit both. */
+  async setPerson(person) {
+    this.wantedPerson = person;
+    const body = await this.preparePerson(person);
+    if (this.wantedPerson === person) Object.assign(this, { person, body });
+  }
+
+  /** Loads a body ahead of time. */
+  async preparePerson(person) {
+    if (!Object.hasOwn(PEOPLE, person)) throw new Error(`Unknown person: ${person}`);
+    if (!this.bodies.has(person)) this.bodies.set(person, Promise.all([getNumbers(this.data + PEOPLE[person].file), this.ready]).then(([file]) => this.#build(file, this.index[PEOPLE[person].entry].arrays)));
+    try { return await this.bodies.get(person); } catch (error) { this.bodies.delete(person); throw error; }
   }
 
   /**
@@ -99,14 +117,14 @@ export class Figure {
   }
 
   #scene(gear, body) {
-    const { gl, current: { exercise, equipment } } = this;
+    const { gl, current: { exercise, equipment }, body: { arrays, skin, shoes } } = this;
     this.#use(gear); this.#set('uScale', 3);
     gl.bindVertexArray(equipment); gl.vertexAttribI4ui(2, 0, 0, 0, 0);
     for (const part of exercise.parts) { this.#material(part.material); this.#set('uJoint', part.joint); gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_SHORT, part.first * 2); }
-    gl.bindVertexArray(this.shoes); this.#material('shoe'); this.#set('uScale', 2); this.#set('uJoint', -2);
-    gl.drawElements(gl.TRIANGLES, this.index.figure.arrays.shoeIndex[1], gl.UNSIGNED_SHORT, 0);
-    this.#use(body); gl.bindVertexArray(this.body);
-    gl.drawElements(gl.TRIANGLES, this.index.figure.arrays.index[1], gl.UNSIGNED_SHORT, 0);
+    gl.bindVertexArray(shoes); this.#material('shoe'); this.#set('uScale', 2); this.#set('uJoint', -2);
+    gl.drawElements(gl.TRIANGLES, arrays.shoeIndex[1], gl.UNSIGNED_SHORT, 0);
+    this.#use(body); gl.bindVertexArray(skin);
+    gl.drawElements(gl.TRIANGLES, arrays.index[1], gl.UNSIGNED_SHORT, 0);
   }
 
   #material(name) { const [light, dark, shine] = MATERIALS[name]; this.#set('uColor', light.map((x, i) => x + (dark[i] - x) * this.dark)); this.#set('uShine', shine); }
@@ -131,13 +149,11 @@ export class Figure {
     };
   }
 
-  #build(file) {
-    const { gl } = this, arrays = this.index.figure.arrays;
-    this.joints = new Float32Array(128 * 4);
-    this.nothing = gl.createVertexArray();
-    for (const p of Object.values(this.programs)) this.#finish(p);
-    this.body = this.#mesh(file, arrays, 'index', [['position', 3, gl.SHORT], ['normal', 4, gl.BYTE], ['joint', 4, gl.UNSIGNED_BYTE, true], ['weight', 4, gl.UNSIGNED_BYTE], ['muscle', 1, gl.UNSIGNED_BYTE, true], ['edge', 1, gl.BYTE]]);
-    this.shoes = this.#mesh(file, arrays, 'shoeIndex', [['shoePosition', 3, gl.SHORT], ['shoeNormal', 4, gl.BYTE], ['shoeJoint', 1, gl.UNSIGNED_BYTE, true]]);
+  #build(file, arrays) {
+    const { gl } = this;
+    const skin = this.#mesh(file, arrays, 'index', [['position', 3, gl.SHORT], ['normal', 4, gl.BYTE], ['joint', 4, gl.UNSIGNED_BYTE, true], ['weight', 4, gl.UNSIGNED_BYTE], ['muscle', 1, gl.UNSIGNED_BYTE, true], ['edge', 1, gl.BYTE]]);
+    const shoes = this.#mesh(file, arrays, 'shoeIndex', [['shoePosition', 3, gl.SHORT], ['shoeNormal', 4, gl.BYTE], ['shoeJoint', 1, gl.UNSIGNED_BYTE, true]]);     // and the hair
+    return { arrays, skin, shoes };
   }
 
   #unpack(exercise, file) {

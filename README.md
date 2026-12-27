@@ -1,10 +1,10 @@
 # Liftyde 3D Gym Exercises
 
-A 3D figure that performs 292 gym exercises in the browser. You can turn it, slow it down and see which muscles work. It is drawn with plain WebGL2: no dependencies and no build step.
+A 3D figure, man or woman, that performs 292 gym exercises in the browser. You can turn it, slow it down and see which muscles work. It is drawn with plain WebGL2: no dependencies and no build step.
 
 **[Try the demo](https://alexseipel.github.io/liftyde-3d-gym-exercises/)**
 
-![The figure doing a squat, a pull-up and a bench press, one in each look](docs/figure.webp)
+![The man doing a squat, the woman a pull-up and the man a bench press, one in each look](docs/figure.webp)
 
 Working muscles are orange, helping ones pale orange, or whatever colour you like. The figure breathes, keeps its feet on the floor and its hands on the bar, and no two repetitions take exactly the same time.
 
@@ -53,10 +53,11 @@ Only for `Player.create`:
 |---|---|---|
 | `data` | `'data/'` | Address of the data folder, with a slash at the end |
 | `exercise` | none | What to show first |
+| `person` | `'man'` | Who does the exercises: `'man'` or `'woman'` |
 | `autoplay` | `true` | `false` if the visitor asked for less motion |
 | `onframe` | none | Called after every picture with `{ u, rep, exercise }`, where `u` is the moment of the rep from 0 to 1 |
 
-Methods: `show(id)`, `play()`, `pause()`, `seek(u)`, `draw()`, `destroy()`. `player.exercises` lists all exercises with their names, equipment and muscles. `player.figure.prepare(id)` loads one ahead of time.
+Methods: `show(id)`, `setPerson('woman')`, `play()`, `pause()`, `seek(u)`, `draw()`, `destroy()`. `player.exercises` lists all exercises with their names, equipment and muscles. `player.figure.prepare(id)` loads one ahead of time, `player.figure.preparePerson('woman')` a figure.
 
 If you have your own clock, use `Figure` from `src/figure.js`. It draws one moment at a time and does nothing by itself.
 
@@ -68,14 +69,14 @@ The motions were built from published guides and studies, and angles and distanc
 
 ## Size
 
-The figure is 0.8 MB and is loaded once. An exercise adds about 60 KB. The body has 61,000 triangles.
+The figure is 0.8 MB and is loaded once. An exercise adds about 60 KB. The body has about 60,000 triangles. There are two figures, a man and a woman, and only the one you show is loaded. They have the same joints, so every exercise fits both.
 
 To show the figure sooner, let the browser fetch the files before the script asks for them:
 
 ```html
 <link rel="modulepreload" href="src/figure.js">
 <link rel="preload" href="data/index.json" as="fetch" crossorigin>
-<link rel="preload" href="data/figure.bin.gz" as="fetch" crossorigin>
+<link rel="preload" href="data/figure.bin.gz" as="fetch" crossorigin>           <!-- the woman: figure-woman.bin.gz -->
 ```
 
 ## Use the data elsewhere
@@ -105,7 +106,7 @@ Code and data come as they are, without warranty, as the licences below say. We 
 
 - **Code** (`src/`, `tools/`, `demo/*.js`, `demo/*.css`, `index.html`): [MIT](LICENSE)
 - **Code that builds the animations** (`source/`): [GPL 3 or later](source/LICENSE), because it uses Blender's Python interface. The player and the data do not depend on it
-- **Figure, motions, equipment and pictures** (`data/`, `source/figure.blend`, `source/skeleton.json`, `demo/thumbs/`, `docs/figure.webp`, `docs/social.jpg`): [CC BY 4.0](LICENSE-ASSETS.txt). You may use and change them, also commercially, if you name the source:
+- **Figure, motions, equipment and pictures** (`data/`, `source/figure.blend`, `source/figure-woman.blend`, `source/skeleton.json`, `demo/thumbs/`, `docs/figure.webp`, `docs/social.jpg`): [CC BY 4.0](LICENSE-ASSETS.txt). You may use and change them, also commercially, if you name the source:
 
   > 3D figure by [Liftyde](https://liftyde.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 

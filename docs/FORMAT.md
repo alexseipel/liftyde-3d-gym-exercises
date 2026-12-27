@@ -1,6 +1,6 @@
 # Data format
 
-`data/index.json` describes everything. The numbers themselves are in binary files: `figure.bin.gz` holds the body and the shoes, and each exercise has a file of its own with its motion and its equipment. These files are packed with gzip, so unpack them first (`gunzip`, or `DecompressionStream` in a browser).
+`data/index.json` describes everything. The numbers themselves are in binary files: `figure.bin.gz` holds the body and the shoes of the man, `figure-woman.bin.gz` those of the woman, and each exercise has a file of its own with its motion and its equipment. These files are packed with gzip, so unpack them first (`gunzip`, or `DecompressionStream` in a browser).
 
 All binary numbers are little-endian. An entry under `arrays` is `[first byte, number of values]` in the unpacked file, and every array starts at a multiple of four. Lengths are in metres. The floor is at z = 0, z points up and the figure looks towards negative y. Its left side is at positive x.
 
@@ -9,8 +9,9 @@ All binary numbers are little-endian. An entry under `arrays` is `[first byte, n
 | Field | Meaning |
 |---|---|
 | `moments` | Moments stored per repetition (48) |
-| `muscles` | Names of the muscle areas. The position in the list is the number used in `figure.bin.gz`; 0 means no muscle |
-| `figure` | File, number of joints (53) and arrays of the body |
+| `muscles` | Names of the muscle areas. The position in the list is the number used in the array `muscle`; 0 means no muscle |
+| `figure` | The man: file, number of joints (53) and arrays of the body |
+| `woman` | The same for the woman. Her joints are where his are, so all exercises fit both |
 | `exercises` | One entry per exercise, by id |
 
 An exercise:
@@ -40,7 +41,7 @@ An exercise:
 | `weight` | uint8 | 4 | value / 255 |
 | `muscle` | uint8 | 1 | muscle area |
 | `edge` | int8 | 1 | distance to the edge of the muscle, positive inside; 127 is 3 cm or more |
-| `shoeJoint` | uint8 | 1 | joint, plus 128 on the sole |
+| `shoeJoint` | uint8 | 1 | joint, plus 128 on the sole. The woman's hair is stored with the shoes and hangs on joint 6, the head |
 | `index`, `shoeIndex`, `gearIndex` | uint16 | 3 | triangles |
 | `rotation` | int16 | 48 × joints × 4 | value / 32767, quaternion w x y z |
 | `translation` | int16 | 48 × joints × 3 | value / 32767 × 3 |
@@ -72,11 +73,13 @@ A repetition is a loop: moment 48 would be moment 0 again. The player joins the 
 Python, the height of the barbell's centre through a squat:
 
 ```python
+import gzip
 import json
 import numpy as np
 
 exercise = json.load(open('data/index.json'))['exercises']['barbell-squat']
 start, count = exercise['arrays']['translation']
-shift = np.fromfile('data/' + exercise['file'], '<i2', count, offset=start) / 32767 * 3
+numbers = gzip.open('data/' + exercise['file']).read()
+shift = np.frombuffer(numbers, '<i2', count, offset=start) / 32767 * 3
 print(shift.reshape(48, exercise['joints'], 3)[:, 53, 2].round(2))   # joint 53 is the barbell
 ```

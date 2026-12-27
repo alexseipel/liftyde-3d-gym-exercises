@@ -13,5 +13,5 @@ class Session(barbell.Barbell, dumbbells.Dumbbells, kettlebells.Kettlebells, bod
               cables.Cables, bands.Bands, common.Common, Scene):
     """s = Session('squat'); s.pose(.5)"""
 
-    def __init__(self, key):
-        super().__init__(key, EXERCISES[key])
+    def __init__(self, key, **options):
+        super().__init__(key, EXERCISES[key], **options)
