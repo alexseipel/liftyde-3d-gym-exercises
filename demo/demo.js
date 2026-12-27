@@ -4,6 +4,10 @@ const $ = (id) => document.getElementById(id);
 const stage = $('stage'), canvas = $('canvas');
 const GROUNDS = { blue: ['#2536e0', 'Blue', false], light: ['#f2f1ec', 'Light', false], dark: ['#0b0c19', 'Dark', true] };
 const LOOKS = { mirror: 'Mirror', outline: 'Outline', contour: 'Contour' };
+const AREAS = {
+  All: null, Chest: ['chest'], Back: ['lats', 'upper back', 'lower back', 'traps'], Shoulders: ['front delts', 'side delts', 'rear delts'], Arms: ['biceps', 'triceps', 'forearms'],
+  Legs: ['quads', 'hamstrings', 'glutes', 'calves', 'outer hips', 'inner thighs'], Core: ['abs', 'obliques'],
+};
 const ICONS = { pause: '<svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>', play: '<svg viewBox="0 0 20 20"><path d="M4 1.5 18 10 4 18.5z"/></svg>' };
 const element = (tag, text, name) => { const e = document.createElement(tag); if (text) e.textContent = text; if (name) e.className = name; return e; };
 const press = (box, value) => { for (const b of box.children) b.setAttribute('aria-pressed', b.dataset.value === value); };
@@ -25,9 +29,18 @@ try {
 function buildStrip(exercises) {
   for (const [id, e] of Object.entries(exercises)) {
     const b = element('button'), img = element('img');
-    b.dataset.value = id; b.title = e.name; img.src = `demo/thumbs/${id}.webp`; img.alt = `${e.name}, ${e.equipment.toLowerCase()}`; img.width = img.height = 104;
+    b.dataset.value = id; b.title = e.name; img.src = `demo/thumbs/${id}.webp`; img.alt = `${e.name}, ${e.equipment.toLowerCase()}`; img.width = img.height = 104; img.loading = 'lazy';
     b.append(img); b.onclick = () => choose(id); $('strip').append(b);
   }
+  for (const area of Object.keys(AREAS)) { const b = element('button', area); b.dataset.value = area; b.onclick = () => showArea(area, exercises); $('areas').append(b); }
+  press($('areas'), 'All');
+}
+
+/** Only the exercises whose first working muscle belongs to this part of the body. */
+function showArea(area, exercises) {
+  press($('areas'), area);
+  for (const b of $('strip').children) b.hidden = AREAS[area] !== null && !AREAS[area].includes(exercises[b.dataset.value].working[0]);
+  $('strip').scrollLeft = 0;
 }
 
 function describe(id, e) {
@@ -35,6 +48,7 @@ function describe(id, e) {
   $('muscles').replaceChildren(...e.working.map((m) => element('li', m)), ...e.helping.map((m) => element('li', m, 'helps')));
   press($('strip'), id);
   const b = $('strip').querySelector('[aria-pressed=true]');
+  if (b.hidden) showArea('All', player.exercises);
   $('strip').scrollTo({ left: b.offsetLeft - ($('strip').clientWidth - b.clientWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 

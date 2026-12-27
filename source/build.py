@@ -43,7 +43,7 @@ def build(key, manner='calm'):
     e = s.spec
     poses = export.poses(s)                                                      # 1. the key poses
     parts, gear = export.equipment(s)                                            # 2. the equipment
-    motion, tempo = life.repetition(key, poses, e['beats'], manner)              # 3. the whole repetition
+    motion, tempo = life.repetition(key, poses, e['beats'], manner, len(s.passing_lines))   # 3. the whole repetition
     data, at = pack({**motion, **gear})                                          # 4. the file
     short = lambda v: [round(x, 4) for x in v]
     return e['id'], data, dict(

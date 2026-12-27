@@ -1,6 +1,6 @@
 # From code to animation
 
-No motion in this repository was recorded or animated by hand. Every exercise is a short Python program that says where the body is at each point of a repetition. `source/` holds these programs for all 30 exercises and the scripts that turn them into the files in `data/`.
+No motion in this repository was recorded or animated by hand. Every exercise is a short Python program that says where the body is at each point of a repetition. `source/` holds these programs for all 100 exercises and the scripts that turn them into the files in `data/`.
 
 ## Build it
 
@@ -11,7 +11,7 @@ python3.13 -m venv .venv
 .venv/bin/pip install -r source/requirements.txt
 
 .venv/bin/python source/build.py barbell-squat plank     # these two
-.venv/bin/python source/build.py --all                   # the figure and all exercises, about half a minute on four cores
+.venv/bin/python source/build.py --all                   # the figure and all exercises, about two minutes on four cores
 .venv/bin/python source/build.py --all --check           # writes nothing, compares with data/
 ```
 
@@ -79,7 +79,7 @@ As an example, a warm-up: lift a stick from the thighs to over the head with str
 await Player.create(canvas, { exercise: 'stick-overhead-reach' });
 ```
 
-The demo page lists it as well; its button needs a small picture in `demo/thumbs/stick-overhead-reach.webp`.
+The demo page lists it as well: run `npm start` and open http://localhost:8080/#stick-overhead-reach. Its button needs a small picture, which `node tools/thumbs.cjs stick-overhead-reach` makes (needs [Playwright](https://playwright.dev)).
 
 **4. Give it some life.** Without an entry in `source/manner.py` the figure breathes and shifts its weight a little. An entry says more, for example that the head follows the bar. Most exercises take a family such as `CURL`, `PRESS` or `HINGE` and change one or two things. All words are explained at the top of that file.
 
@@ -101,7 +101,11 @@ The world is in metres, z points up, the figure looks towards negative y and its
 | `torso()` | The points of the skin without the arms, to find out where a bar or a pad touches |
 | `empty(name)` | A root for equipment that moves: set `self.moving[name].matrix_world` in the pose |
 | `rod`, `box`, `rubber_disc`, `part` | Shapes. Materials: `steel`, `rubber`, `pad`, `frame`, `cable`, `accent` |
-| `barbell`, `dumbbell`, `flat_bench`, `tower`, `column` | Finished equipment |
+| `barbell`, `dumbbell`, `flat_bench`, `tower`, `column`, `exercise_mat`, `seat_pad` | Finished equipment |
+
+### Exercises that go round
+
+Most movements go back the way they came. Where they do not, as in walking or a burpee, `p` runs once through the whole round and `manner.py` says `round='even'`. The last pose must then be the first one again. `keys=49` in the entry gives such a movement enough key poses. For somebody who walks, `_lane` lays a mat whose lines pass below the feet; `build_carrydb` shows how.
 
 ### What to watch for
 

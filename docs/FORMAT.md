@@ -26,7 +26,7 @@ An exercise:
 | `parts` | Pieces of the equipment: the joint they hang on (-1: they stand still), a material, and the first index and number of indices |
 | `camera` | `azimuth` and `elevation` in degrees around `target`, `distance` in metres, `lens` in millimetres (the picture is 24 mm high) |
 | `feet` | Where the feet stand, as x and y |
-| `progress`, `breath`, `effort` | 48 values from 0 to 1: how far along the movement, how full the lungs, how hard the muscles pull |
+| `progress`, `breath`, `effort` | 48 values from 0 to 1: how far along the movement, how full the lungs, how hard the muscles pull. In walking exercises, the burpee and the mountain climber, the way back is not the way there reversed: the same `progress` can be two different poses |
 | `breathDepth` | How much of the breath shows, 0 to 1 |
 
 ## Binary arrays

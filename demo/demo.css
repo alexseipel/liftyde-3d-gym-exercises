@@ -12,10 +12,10 @@ button{font:inherit;font-weight:600;color:inherit;border:0;cursor:pointer;min-he
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 
 /* The stage. Its colours belong to the ground the visitor picks, not to the light or dark theme. */
-#stage{--ground:#2536e0;--on:#fff;--veil:#ffffff2e;position:relative;height:100vh;height:100svh;min-height:600px;max-height:1100px;background:var(--ground);color:var(--on);overflow:hidden;display:grid;grid-template:auto 1fr auto auto/minmax(0,1fr) auto;padding:18px var(--gutter) 0;column-gap:24px}
+#stage{--ground:#2536e0;--on:#fff;--veil:#ffffff2e;position:relative;height:100vh;height:100svh;min-height:660px;max-height:1100px;background:var(--ground);color:var(--on);overflow:hidden;display:grid;grid-template:auto 1fr auto auto auto/minmax(0,1fr) auto;padding:18px var(--gutter) 0;column-gap:24px}
 #stage[data-ground=light]{--ground:#f2f1ec;--on:#16161d;--veil:#16161d1c}
 #stage[data-ground=dark]{--ground:#0b0c19;--on:#f2f1ec;--veil:#ffffff24}
-canvas{position:absolute;left:0;top:0;width:100%;height:calc(100% - 118px);cursor:grab;opacity:0;transition:opacity .4s}
+canvas{position:absolute;left:0;top:0;width:100%;height:calc(100% - 178px);cursor:grab;opacity:0;transition:opacity .4s}
 canvas.ready{opacity:1}
 canvas:active{cursor:grabbing}
 canvas:focus-visible{outline-offset:-6px}
@@ -48,9 +48,14 @@ nav a:hover{text-decoration:underline}
 #grounds{gap:8px}
 #grounds button{width:44px;padding:0;background:var(--swatch);box-shadow:0 0 0 1.5px var(--on) inset}
 #grounds button[aria-pressed=true]{background:var(--swatch);box-shadow:0 0 0 1.5px var(--on) inset,0 0 0 3px var(--ground),0 0 0 5.5px var(--on)}
-#strip{grid-column:1/-1;margin-inline:calc(-1*var(--gutter));padding:6px var(--gutter) 14px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-#strip::-webkit-scrollbar{display:none}
-#strip button{flex:none;width:104px;height:104px;padding:0;border-radius:20px;background:var(--veil);display:block}
+#areas{grid-column:1/-1;margin-inline:calc(-1*var(--gutter));padding:0 var(--gutter);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+#areas::-webkit-scrollbar{display:none}
+#areas button{flex:none;background:none;border-radius:22px;padding:0 15px}
+#areas button:hover{background:var(--veil)}
+#areas [aria-pressed=true]{background:var(--on);color:var(--ground)}
+#strip{grid-column:1/-1;margin-inline:calc(-1*var(--gutter));padding:6px var(--gutter) 14px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--veil) transparent}
+#strip [hidden]{display:none}
+#strip button:not([hidden]){flex:none;width:104px;height:104px;padding:0;border-radius:20px;background:var(--veil);display:block}
 #strip img{width:104px;height:104px;display:block}
 #strip button:hover{background:color-mix(in srgb,var(--on) 28%,transparent)}
 #strip [aria-pressed=true]{background:var(--on)}
@@ -65,6 +70,7 @@ p+p{margin-top:.8em}
 .code{position:relative;background:#16161d;color:#f2f1ec;border-radius:24px}
 .code button{position:absolute;right:12px;top:12px;background:#33343f;border-radius:22px;padding:0 18px}
 pre{margin:0;overflow-x:auto;padding:68px 26px 28px;font:15px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.join{padding-top:clamp(52px,8vw,110px)}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px}
 dt{font:800 clamp(52px,6.4vw,92px)/.95 Anybody,Impact,sans-serif;font-stretch:50%;white-space:nowrap}
 dd{margin-top:10px;max-width:26ch}
@@ -80,14 +86,15 @@ footer p{margin-block:16px 26px;font-size:20px}
 footer .big{margin-inline:max(0px,calc((100% - 1400px)/2))}
 
 @media(max-width:860px){
-  #stage{grid-template:auto auto 1fr auto auto/minmax(0,1fr);max-height:none;padding-top:10px}
+  #stage{grid-template:auto auto 1fr auto auto auto/minmax(0,1fr);max-height:none;padding-top:10px}
   .about{max-width:none;padding:6px 0 0}
   #name{font-size:clamp(44px,13vw,72px);margin:2px 0 8px}
   #equipment{font-size:17px}
   .controls{grid-row:4;width:auto;padding-bottom:10px}
   #hint{text-align:center}
-  #strip{grid-row:5}
-  canvas{top:164px;height:calc(100% - 164px - 292px)}
+  #areas{grid-row:5}
+  #strip{grid-row:6}
+  canvas{top:164px;height:calc(100% - 164px - 336px)}
   #strip button,#strip img{width:84px;height:84px}
   .use,.licence{grid-template-columns:minmax(0,1fr)}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}

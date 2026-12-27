@@ -201,12 +201,13 @@ class Rep:
 class Motion:
     """The key poses of an exercise as export.py measured them, at any p."""
 
-    def __init__(self, poses, beats, how):
+    def __init__(self, poses, beats, how, lines=0):
         self.q = unit(poses['quat'] / 32767)                     # key poses, joints, w x y z
         self.t = poses['tran'] / 32767 * 3
         self.z = poses['stretch'] / 32767 * 3
         self.K, self.J = self.q.shape[:2]
         self.beats, self.cables = beats, self.z.shape[1]
+        self.held = self.J - BONES - self.cables - lines         # gear that hands may carry, without cables and the lines of a passing floor
         self.corners, self.round = how.get('corners', .055), how.get('round')
 
     def at(self, p):
@@ -287,6 +288,8 @@ def live(motion, key, how, manner):
     """The whole rep. Returns turns, shifts, cable lengths of all joints in FINE steps, and the signals."""
     rep = Rep(tempo(motion, how))
     p, air, effort, brace = rep.p, rep.air(), rep.effort(), rep.brace()
+    if 'work' in how:                                        # a movement that has its own rhythm says when its muscles pull
+        effort = calm(np.interp(np.arange(FINE) / FINE * REP, *zip(*how['work'])), .05)
     get = lambda name, d=0.0: how.get(name, d)
     wander = lambda n: manner['drift'] * drift(f'{key} {n}')
 
@@ -344,8 +347,8 @@ def live(motion, key, how, manner):
     aside, aloft = np.zeros((FINE, 3)), np.zeros(FINE)
     if 'carry' in how:                                       # steps and jumps: the ground has to be able to carry it
         carry = how['carry']
-        load = t0[:, BONES:motion.J - motion.cables].mean(1) if carry.get('load') else None
-        aside, aloft = steadied(rotate, base.q, base.x, PIVOT, load, carry.get('load', 0), REP, get('hands', 'path') != 'path', carry.get('levels', (0,)))
+        load = t0[:, BONES:BONES + motion.held].mean(1) if carry.get('load') else None
+        aside, aloft = steadied(rotate, base.q, base.x, PIVOT, load, carry.get('load', 0), REP, get('hands', 'path') != 'path', carry.get('levels', (0,)), stride=carry.get('stride', 0.0))
         b.x[:, PELVIS] += aside
     foot = {}
     for s, forward, turned in (('l', -13, 3.0), ('r', 8, -1.0)):    # nobody stands like a drawing: one foot a little ahead
@@ -459,7 +462,7 @@ def live(motion, key, how, manner):
     gear = gear_q, gear_x
     carried = get('gear', 'hands' if mode != 'path' or get('tilt') or apart else None)
     if carried:
-        for i in range(motion.J - BONES - motion.cables):
+        for i in range(motion.held):
             left = np.linalg.norm(gear_x[0, i] - arms['l'].x[0, 10]) < np.linalg.norm(gear_x[0, i] - arms['r'].x[0, 29])
             s = 'l' if get('bar') or left else 'r'
             own_q, own_t, _ = side_q[s] if apart else (q0, t0, None)
@@ -472,10 +475,10 @@ def sampled(a):
     return a[:: FINE // N]
 
 
-def repetition(key, poses, beats, manner='calm'):
+def repetition(key, poses, beats, manner='calm', lines=0):
     """The key poses of an exercise -> its whole repetition in N moments: whole numbers for the file, and what index.json says about it."""
     how = EXERCISES.get(key, {})
-    motion = Motion(poses, beats, how)
+    motion = Motion(poses, beats, how, lines)
     q, t, z, info = live(motion, key, how, MANNERS[manner])
     q, t, z = sampled(q), sampled(t), sampled(z)
     for i in range(1, N):                                     # neighbours on the same side, so they can be mixed

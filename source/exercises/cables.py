@@ -5,7 +5,7 @@ import math
 
 from mathutils import Matrix, Vector
 
-from scene import UP_FIRST, X, Y, Z, positions, rad, soft, update
+from scene import UP_FIRST, X, Y, Z, positions, rad, soft, swing, update
 
 EXERCISES = {
     'cablefly': dict(id='cable-fly', name='Fly', equipment='Cable', working=['chest'], helping=['front delts'],
@@ -18,14 +18,17 @@ EXERCISES = {
         beats=UP_FIRST, az=124, el=15, at=(0, -.60, .80), dist=9.6, lens=85),
     'pushdown': dict(id='triceps-pushdown', name='Triceps pushdown', equipment='Cable', working=['triceps'], helping=[],
         beats=UP_FIRST, az=106, el=7, at=(0, -.30, 1.02), dist=9.4, lens=88),
+    'cablelateral': dict(id='cable-lateral-raise', name='Lateral raise', equipment='Cable', working=['side delts'], helping=['front delts'],
+        beats=UP_FIRST, az=32, el=8, at=(0, -.05, 1.0), dist=9.6, lens=80),
+    'straightarm': dict(id='straight-arm-pulldown', name='Straight-arm pulldown', equipment='Cable', working=['lats'], helping=[],
+        beats=UP_FIRST, az=112, el=8, at=(0, -.4, 1.05), dist=9.8, lens=85),
+    'cablecurl': dict(id='cable-curl', name='Biceps curl', equipment='Cable', working=['biceps'], helping=['forearms'],
+        beats=UP_FIRST, az=60, el=8, at=(0, -.35, 1.0), dist=9.4, lens=88),
+    'overheadtri': dict(id='cable-overhead-triceps-extension', name='Overhead triceps extension', equipment='Cable', working=['triceps'], helping=[],
+        beats=UP_FIRST, az=66, el=7, at=(0, .25, 1.05), dist=9.6, lens=85),
+    'cablecrunch': dict(id='cable-crunch', name='Crunch', equipment='Cable', working=['abs'], helping=['obliques'],
+        beats=UP_FIRST, az=72, el=10, at=(0, -.15, 1.0), dist=9.6, lens=85),
 }
-
-
-def swing(a, b, p):
-    """From direction a to direction b on the shortest arc."""
-    a, b = Vector(a).normalized(), Vector(b).normalized()
-    q = a.rotation_difference(b)
-    return Matrix.Rotation(q.angle * p, 3, q.axis) @ a
 
 
 def across(axis, toward):
@@ -346,3 +349,133 @@ class Cables:
         for s, sx in (('l', 1), ('r', -1)):
             pole = Vector((sx * (.45 + .65 * p), .25 + .55 * p, -1 + .55 * p))
             self.hold(s, at + X * sx * .062, m.to_3x3() @ Z, -Y, pole, .85)
+
+    # --- used by several of the following --------------------------------------------------------------
+
+    def _curl_bar(self):
+        bar = self.empty('pull')
+        self.rod('Curl bar', (-.33, 0, 0), (.33, 0, 0), .0140, 'steel', bar)
+        for sx in (-1, 1):
+            self.rod(f'Curl grip {sx}', (sx * .13, 0, 0), (sx * .31, 0, 0), .0160, 'rubber', bar, bevel=.002)
+            self.rod(f'Curl tip {sx}', (sx * .325, 0, 0), (sx * .340, 0, 0), .0180, 'accent', bar, bevel=.003)
+        self.rod('Curl eye', (0, 0, 0), (0, 0, .060), .013, 'steel', bar, bevel=.003)
+
+    def _pull_bar_to(self, at):
+        """Put the straight bar at `at` and run the cable to it."""
+        m = across(X, self.columns['m'][0] - at).to_4x4()
+        m.translation = at
+        self.moving['pull'].matrix_world = m
+        self.tow('m', at + m.to_3x3() @ Z * .055)
+
+    # --- lateral raise ---------------------------------------------------------------------------------
+
+    def build_cablelateral(self):
+        for k, x in (('l', 1.12), ('r', -1.12)):
+            self.column(k, x, -.06, 90 if x > 0 else -90, .16)
+        for s in 'lr':
+            self.handle(s)
+        self.pose_cablelateral(0)
+
+    def pose_cablelateral(self, p):
+        self._stand(5)
+        self.turn('head', X, -4)
+        self.shrug(up=17 * soft(p * 1.1 - .1))
+        for s, sx, other in (('l', 1, 'r'), ('r', -1, 'l')):        # each hand holds the cable from the far side
+            d = swing((sx * .02, -.24, -1), (sx * .92, -.40, -.06), p)
+            low = Vector((-sx * .26, -.46, -1)).normalized()
+            fwd = (-Y + d * d.y).normalized()
+            e = low.lerp(d * math.cos(rad(14)) + fwd * math.sin(rad(14)), soft(p * 1.7)).normalized()
+            axis = Vector((-sx * .55 * (1 - p) ** 2, -1, 0))
+            at = self.arm(s, d, e, axis, False)
+            self.pull_handle(other, s, at + Y * (.012 * sx), (axis - e * axis.dot(e)).normalized())
+
+    # --- straight-arm pulldown -------------------------------------------------------------------------
+
+    def build_straightarm(self):
+        self.column('m', 0, -1.06, 0, 2.02, 2.12)
+        self._curl_bar()
+        self.pose_straightarm(0)
+
+    def pose_straightarm(self, p):
+        self.reset()
+        lean = 24 - 6 * p                                           # the trunk stays almost still
+        self.trunk(self.legs(5, 15 - 4 * p, .150, 10), lean)
+        self.turn('neck_01', X, -.16 * lean)
+        self.turn('head', X, -.24 * lean)
+        self.feet((.150, 0), 10)
+        self.shrug(up=12 * (1 - p), back=6 * p, lean=lean)
+        a, bend = rad(122 - 117 * p), rad(12)                       # only the shoulders move
+        for s, sx in (('l', 1), ('r', -1)):
+            d = Vector((0, -math.sin(a), -math.cos(a)))
+            fwd = Vector((0, -math.cos(a), math.sin(a)))
+            at = self.arm_to(s, .215, d, d * math.cos(bend) + fwd * math.sin(bend), X * -sx)
+        self._pull_bar_to(Vector((0, at.y, at.z)))
+
+    # --- biceps curl -----------------------------------------------------------------------------------
+
+    def build_cablecurl(self):
+        self.column('m', 0, -.74, 0, .16)
+        self._curl_bar()
+        self.pose_cablecurl(0)
+
+    def pose_cablecurl(self, p):
+        self._stand(-1)
+        self.shrug(back=5)
+        flex = rad(25 + 113 * p)
+        for s, sx in (('l', 1), ('r', -1)):
+            at = self.arm(s, Vector((sx * .10, -.13, -1)), Vector((0, -math.sin(flex), -math.cos(flex))), X * sx, False)
+        at.x = 0
+        self._pull_bar_to(at)
+
+    # --- overhead triceps extension --------------------------------------------------------------------
+
+    def build_overheadtri(self):
+        self.column('m', 0, 1.06, 180, 1.05)
+        self.rope()
+        self.pose_overheadtri(0)
+
+    def pose_overheadtri(self, p):
+        lean = 17
+        self.split_stance(-.30, .24, lean, .895)
+        self.turn('neck_01', X, -4)
+        self.turn('head', X, -4)
+        self.shrug(up=16, lean=lean)
+        hands = {}
+        for s, sx in (('l', 1), ('r', -1)):
+            d = Vector((-sx * .02, -.56, .83)).normalized()         # the upper arms stay beside the head
+            e = Matrix.Rotation(rad(-(122 - 114 * p)), 3, 'X') @ Vector((0, d.y, d.z)).normalized()
+            thumb = self._index_side(e)
+            e = Vector((-sx * (.26 - .22 * p), e.y, e.z))
+            hands[s] = (self.arm(s, d, e, thumb, False), thumb)
+        self.pull_rope('m', hands)
+
+    # --- crunch ----------------------------------------------------------------------------------------
+
+    def build_cablecrunch(self):
+        self.box('Knee pad', (.56, .34, .045), (0, .02, .0225), 'pad', bevel=.018)
+        self.column('m', 0, -.80, 0, 2.00, 2.10)
+        self.rope()
+        self.pose_cablecrunch(0)
+
+    def pose_cablecrunch(self, p):
+        self.reset()
+        b = self.rig.data.bones
+        knee = Vector((.13, -.02, .045 + .056))
+        back = rad(7)                                               # the hips stay where they are
+        hip = Vector((0, knee.y + b['thigh_l'].length * math.sin(back), knee.z + b['thigh_l'].length * math.cos(back) - .004))
+        self.trunk(hip, 10 + 5 * p)
+        for n, a in (('spine_01', 22), ('spine_02', 25), ('spine_03', 24)):
+            self.turn(n, X, -1 + a * p)
+        self.turn('neck_01', X, 4 + 10 * p)
+        self.turn('head', X, 4 + 8 * p)
+        for s, sx in (('l', 1), ('r', -1)):
+            self.leg(s, Vector((sx * knee.x, knee.y + b['calf_l'].length * .994, .054)), Vector((0, -1, -.8)), 168)
+        head = self.pb('head').matrix @ b['head'].matrix_local.inverted()
+        r = head.to_3x3()
+        hands = {}
+        for s, sx in (('l', 1), ('r', -1)):
+            at = head @ Vector((sx * .140, -.080, 1.715))
+            axis = r @ Vector((0, 1, -.25))
+            self.hold(s, at, axis, r @ Vector((0, .1, 1)), r @ Vector((sx * .30, -1, -.55)), .55)
+            hands[s] = (at, -axis)
+        self.pull_rope('m', hands, .30)

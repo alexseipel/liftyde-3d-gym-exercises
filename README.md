@@ -1,6 +1,6 @@
 # Liftyde 3D Gym Exercises
 
-A 3D figure that performs 30 strength exercises in the browser. You can turn it, slow it down and see which muscles work. It is drawn with plain WebGL2: no dependencies and no build step.
+A 3D figure that performs 100 gym exercises in the browser. You can turn it, slow it down and see which muscles work. It is drawn with plain WebGL2: no dependencies and no build step.
 
 **[Try the demo](https://alexseipel.github.io/liftyde-3d-gym-exercises/)**
 
@@ -60,52 +60,23 @@ If you have your own clock, use `Figure` from `src/figure.js`. It draws one mome
 
 ## Exercises
 
-| Exercise | Id | Equipment | Built from |
-|---|---|---|---|
-| Squat | `barbell-squat` | Barbell | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/11/back-squat/), [PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/) |
-| Deadlift | `barbell-deadlift` | Barbell | [stronglifts.com](https://stronglifts.com/deadlift/), [Escamilla et al.](https://ojs.ub.uni-konstanz.de/cpa/article/view/3819/3538), [PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC12148905/) |
-| Bench press | `barbell-bench-press` | Barbell | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/5/chest-press/), [PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC11224528/) |
-| Overhead press | `barbell-overhead-press` | Barbell | [stronglifts.com](https://stronglifts.com/overhead-press/), [StrengthLog](https://www.strengthlog.com/shoulder-exercises/) |
-| Pull-up | `pull-up` | Bodyweight | [StrengthLog](https://www.strengthlog.com/pull-up/) |
-| Bent-over row | `barbell-row` | Barbell | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/12/bent-over-row/), [StrengthLog](https://www.strengthlog.com/barbell-exercises/) |
-| Hip thrust | `barbell-hip-thrust` | Barbell | [StrengthLog](https://www.strengthlog.com/barbell-exercises/), [StrengthLog](https://www.strengthlog.com/hip-exercises/) |
-| Romanian deadlift | `barbell-romanian-deadlift` | Barbell | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/317/romanian-deadlift/), [StrengthLog](https://www.strengthlog.com/hamstring-exercises/) |
-| Push-up | `push-up` | Bodyweight | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/41/push-up/), [StrengthLog](https://www.strengthlog.com/best-bodyweight-exercises/) |
-| Dip | `dip` | Bodyweight | [StrengthLog](https://www.strengthlog.com/best-bodyweight-exercises/), [PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC9603242/) |
-| Bench press | `dumbbell-bench-press` | Dumbbells | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/), [PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC11224528/) |
-| Plank | `plank` | Bodyweight | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank/), [StrengthLog](https://www.strengthlog.com/ab-exercises/) |
-| Lunge | `dumbbell-lunge` | Dumbbells | [StrengthLog](https://www.strengthlog.com/hip-exercises/) |
-| Bulgarian split squat | `dumbbell-bulgarian-split-squat` | Dumbbells | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/366/bulgarian-split-squat/) |
-| Leg press | `leg-press` | Machine | [StrengthLog](https://www.strengthlog.com/best-machine-exercises/), [ACE](https://www.acefitness.org/resources/everyone/exercise-library/154/seated-leg-press/) |
-| Leg extension | `leg-extension` | Machine | [StrengthLog](https://www.strengthlog.com/best-machine-exercises/) |
-| Seated leg curl | `seated-leg-curl` | Machine | [StrengthLog](https://www.strengthlog.com/best-machine-exercises/), [StrengthLog](https://www.strengthlog.com/hamstring-exercises/) |
-| Standing calf raise | `standing-calf-raise` | Machine | [StrengthLog](https://www.strengthlog.com/calf-exercises/) |
-| Incline bench press | `dumbbell-incline-bench-press` | Dumbbells | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/25/incline-chest-press/), [MDPI](https://www.mdpi.com/1660-4601/17/19/7339) |
-| Fly | `cable-fly` | Cable | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/160/standing-chest-fly/), [StrengthLog](https://www.strengthlog.com/best-cable-exercises/) |
-| Shoulder press | `dumbbell-shoulder-press` | Dumbbells | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/45/seated-overhead-press/), [StrengthLog](https://www.strengthlog.com/shoulder-exercises/) |
-| Lateral raise | `dumbbell-lateral-raise` | Dumbbells | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/), [StrengthLog](https://www.strengthlog.com/shoulder-exercises/) |
-| Face pull | `cable-face-pull` | Cable | [StrengthLog](https://www.strengthlog.com/shoulder-exercises/), [StrengthLog](https://www.strengthlog.com/best-cable-exercises/) |
-| Lat pulldown | `lat-pulldown` | Cable | [StrengthLog](https://www.strengthlog.com/lat-pulldown-with-pronated-grip/), [StrengthLog](https://www.strengthlog.com/best-cable-exercises/) |
-| Seated row | `seated-cable-row` | Cable | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/48/seated-row/), [StrengthLog](https://www.strengthlog.com/best-cable-exercises/) |
-| One-arm row | `dumbbell-row` | Dumbbell | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/126/single-arm-row/), [exrx.net](https://exrx.net/WeightExercises/BackGeneral/DBBentOverRow) |
-| Biceps curl | `dumbbell-curl` | Dumbbells | [StrengthLog](https://www.strengthlog.com/biceps-exercises/) |
-| Hammer curl | `dumbbell-hammer-curl` | Dumbbells | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/10/hammer-curl/), [StrengthLog](https://www.strengthlog.com/biceps-exercises/) |
-| Triceps pushdown | `triceps-pushdown` | Cable | [ACE](https://www.acefitness.org/resources/everyone/exercise-library/3/triceps-pressdown/), [StrengthLog](https://www.strengthlog.com/tricep-exercises/) |
-| Hanging leg raise | `hanging-leg-raise` | Bodyweight | [StrengthLog](https://www.strengthlog.com/ab-exercises/) |
+100 of the best-known gym exercises: 21 with a barbell, 26 with dumbbells, 27 with your bodyweight, 16 on machines and 10 on cables. **[See the list](docs/EXERCISES.md)** with all ids and the sources of every motion. In code, `player.exercises` has the same.
 
-The motions were built from these guides and studies, and angles and distances were measured on the figure. No person was recorded and no trainer has reviewed them. They show how an exercise looks; they are not training or medical advice.
+The motions were built from published guides and studies, and angles and distances were measured on the figure. No person was recorded and no trainer has reviewed them. They show how an exercise looks; they are not training or medical advice.
 
 ## Size
 
-The figure is 1.2 MB and is loaded once. An exercise adds about 120 KB. The body has 61,000 triangles.
+The figure is 1.2 MB and is loaded once. An exercise adds about 110 KB. The body has 61,000 triangles.
 
 ## Use the data elsewhere
 
 [docs/FORMAT.md](docs/FORMAT.md) describes the files, so you can read them in another engine.
 
-## Make your own exercise
+## Make your own exercise, or fix one
 
-Every motion is a short Python program, not a recording. `source/` holds the programs of all 30 exercises and the scripts that turn them into the files in `data/`:
+This library is meant to grow. [CONTRIBUTING.md](CONTRIBUTING.md) says how to report a motion that looks wrong, fix it, or add an exercise that is missing.
+
+Every motion is a short Python program, not a recording. `source/` holds the programs of all 100 exercises and the scripts that turn them into the files in `data/`:
 
 ```sh
 pip install -r source/requirements.txt
@@ -116,7 +87,7 @@ python source/build.py barbell-squat
 
 ## Licence
 
-- **Code** (`src/`, `demo/*.js`, `demo/*.css`, `index.html`): [MIT](LICENSE)
+- **Code** (`src/`, `tools/`, `demo/*.js`, `demo/*.css`, `index.html`): [MIT](LICENSE)
 - **Code that builds the animations** (`source/`): [GPL 3 or later](source/LICENSE), because it uses Blender's Python interface. The player and the data do not depend on it
 - **Figure, motions, equipment and pictures** (`data/`, `source/figure.blend`, `source/skeleton.json`, `demo/thumbs/`, `docs/figure.webp`, `docs/social.jpg`): [CC BY 4.0](LICENSE-ASSETS.txt). You may use and change them, also commercially, if you name the source:
 

@@ -35,7 +35,15 @@ def masses(x):
     return out
 
 
-def grounded(rotate, q, x, pivot, levels, dt, low=.020, slow=.35):
+def walked(n, stride):
+    """Who walks in the picture stays in its middle, and the floor passes below. Two steps a round, each as in `pose_walkinglunge`: how far the
+    picture is ahead of somebody who walks evenly (m, for every moment), and how far a whole round goes."""
+    t = np.arange(n) / n
+    w = t * 2 % 1
+    return -stride * (np.floor(t * 2) + w * w * (3 - 2 * w) - t * 2), -2 * stride
+
+
+def grounded(rotate, q, x, pivot, levels, dt, low=.020, slow=.35, drift=0.0):
     """Which places of the soles, and the hands, stand on the floor or on something `levels` high. Returns places (moments, n, 3) and whether each stands."""
     place = []
     for foot, toe, a, b in SOLES.values():
@@ -45,29 +53,32 @@ def grounded(rotate, q, x, pivot, levels, dt, low=.020, slow=.35):
     for j in (10, 29):
         place.append(x[:, j] - [0, .03, .030])
     place = np.stack(place, 1)
-    speed = np.linalg.norm((np.roll(place, -1, 0) - np.roll(place, 1, 0)) / (2 * dt), axis=-1)
+    speed = np.linalg.norm((np.roll(place, -1, 0) - np.roll(place, 1, 0)) / (2 * dt) + [0, drift, 0], axis=-1)
     near = np.min([np.abs(place[..., 2] - h) for h in levels], 0) < low
     near[:, wrists:] = place[:, wrists:, 2] < .045
     return place, near & (speed < slow)
 
 
-def steadied(rotate, q, x, pivot, load, kg, rep, hang=True, levels=(0,), edge=.012, central=1.2):
+def steadied(rotate, q, x, pivot, load, kg, rep, hang=True, levels=(0,), edge=.012, central=1.2, stride=0.0, waves=WAVES):
     """How far the hips have to move aside and forward or back, moments first, and how much of each moment is spent in the air (0 to 1).
-    central: how much the load is drawn to the middle of the feet, against leaving the poses as they are."""
+    central: how much the load is drawn to the middle of the feet, against leaving the poses as they are. stride: the step of somebody who walks."""
     n = len(x)
     dt = rep / n
     f = np.fft.rfftfreq(n, dt) * 2 * np.pi
+    ahead, whole_way = walked(n, stride)
+    x = x + np.outer(ahead, [0, 1, 0])[:, None]
+    load = load if load is None else load + np.outer(ahead, [0, 1, 0])
     calm = lambda a, s=.035: np.fft.irfft(np.fft.rfft(a, axis=0) * np.exp(-(f * s) ** 2 / 2)[:, None], n, axis=0)
     second = lambda a: np.fft.irfft(np.fft.rfft(calm(a), axis=0) * -(f ** 2)[:, None], n, axis=0)
     parts = [(w * BODY, p, ALONG[i // 2]) for i, (w, p) in enumerate(masses(x))]
     if load is not None:
         parts.append((kg, load, 1.0 if hang else 0.0))
     push = sum(m * (second(p)[:, 2] + G) for m, p, _ in parts)
-    place, stands = grounded(rotate, q, x, pivot, levels, dt)
+    place, stands = grounded(rotate, q, x, pivot, levels, dt, drift=whole_way / rep)
     on = stands.any(1)
     air = calm((~on).astype(float)[:, None], .03)[:, 0] if (~on).any() else np.zeros(n)
     t = np.arange(n) / n * 2 * np.pi
-    k = np.arange(1, WAVES + 1)
+    k = np.arange(1, waves + 1)
     c, s = np.cos(np.outer(t, k)), np.sin(np.outer(t, k))
     w = 2 * np.pi / rep
     base = np.hstack([np.ones((n, 1)), c, s])

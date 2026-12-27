@@ -17,7 +17,7 @@ from pathlib import Path
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 FIGURE = Path(__file__).resolve().parent / 'figure.blend'
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
@@ -30,6 +30,8 @@ HOLD = [(2.2, .5), (.5, 1.), (2.2, .5), (.5, 0.)]         # nothing moves but th
 
 FINGERS = ('index', 'middle', 'ring', 'pinky')
 CURL = {'index': (58, 78, 48), 'middle': (62, 80, 50), 'ring': (64, 82, 50), 'pinky': (66, 80, 50)}   # a closed hand, per finger joint
+
+MAT = .010                                                # how thick the exercise mat is
 
 
 def update():
@@ -68,6 +70,37 @@ def soft(x):
     return x * x * (3 - 2 * x)
 
 
+def flow(t, times, values, slopes=None):
+    """A smooth way through these values at these times: it never overshoots, and rests where it turns round.
+    slopes: speeds at single points, by their number, where something flies or is thrown."""
+    x, v = np.asarray(times, float), np.asarray(values, float)
+    h, d = np.diff(x), np.diff(v) / np.diff(x)
+    m = np.zeros(len(x))
+    for i in range(1, len(x) - 1):
+        if d[i - 1] * d[i] > 0:
+            a, b = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
+            m[i] = (a + b) / (a / d[i - 1] + b / d[i])
+    for i, s in (slopes or {}).items():
+        m[i] = s
+    t = min(max(t, x[0]), x[-1])
+    i = min(int(np.searchsorted(x, t, 'right')) - 1, len(x) - 2)
+    q = (t - x[i]) / h[i]
+    return float(v[i] * (1 + 2 * q) * (1 - q) ** 2 + m[i] * h[i] * q * (1 - q) ** 2 + v[i + 1] * q * q * (3 - 2 * q) + m[i + 1] * h[i] * q * q * (q - 1))
+
+
+def lowest_of(*heights, edge=.006):
+    """The smallest of these, without a corner where another one takes over."""
+    low = min(heights)
+    return low - edge * math.log(sum(math.exp((low - z) / edge) for z in heights))
+
+
+def swing(a, b, p):
+    """From direction a to direction b on the shortest arc."""
+    a, b = Vector(a).normalized(), Vector(b).normalized()
+    q = a.rotation_difference(b)
+    return Matrix.Rotation(q.angle * p, 3, q.axis) @ a
+
+
 class Scene:
     def __init__(self, key, spec):
         bpy.ops.wm.open_mainfile(filepath=str(FIGURE))
@@ -82,6 +115,7 @@ class Scene:
         self.gear = []            # rigid equipment: (object, material name)
         self.moving = {}          # name -> root empties that move with the rep
         self.cables = []          # straight pieces that are stretched between two points in every pose
+        self.passing_lines = []   # lines on a floor that passes below somebody who walks, see `_lane`
         bpy.context.view_layer.objects.active = self.rig
         if self.rig.mode != 'POSE':
             bpy.ops.object.mode_set(mode='POSE')
@@ -227,12 +261,14 @@ class Scene:
         ha.matrix = m
         update()
 
+    KNEES_OUT = 0                   # degrees the knees push out past the line of the toes
+
     def feet(self, ankles, toe, pole_up=.0):
         """Both feet flat on the floor: ankles = (half the distance between them, y), toes turned out by `toe`."""
         for s, sx in (('l', 1), ('r', -1)):
             rest = self.pb(f'foot_{s}').bone
             a = Vector((sx * ankles[0], ankles[1], rest.head_local.z))
-            out = rad(toe)
+            out = rad(toe + self.KNEES_OUT)
             d = Vector((sx * math.sin(out), -math.cos(out), pole_up))
             self.limb(f'thigh_{s}', f'calf_{s}', a, d)
             f = self.pb(f'foot_{s}')
@@ -506,3 +542,128 @@ class Scene:
     def lift(self, k, up):
         """Raise the upper weights of stack k by `up` metres."""
         self.moving[f'stack_{k}'].matrix_world = self.towers[k] @ Matrix.Translation((0, 0, up))
+
+    # --- more postures and equipment -------------------------------------------------------------------
+
+    def _hands_on_ribs(self):
+        """Arms crossed as people do it: the elbows hang down in front of the ribs, each hand lies on the other side of the chest with
+        the fingers up to the shoulder, the right forearm over the left one. The hands follow the curve of the chest, however round the back is."""
+        chest = self.on_chest()
+        r, inv = chest.to_3x3(), chest.inverted()
+        self.torso()
+        rest = np.array([v.co for v in self.body.data.vertices])
+        now = positions(self.body)
+        def front(x, z):
+            """The skin that is here on the standing figure, as the rounded chest sees it now."""
+            here = self._no_arms & (abs(rest[:, 0] - x) < .022) & (abs(rest[:, 2] - z) < .022)
+            here &= rest[:, 1] < rest[here, 1].min() + .03
+            return inv @ Vector(now[here].mean(axis=0))
+        bent = {n: Quaternion().slerp(m.to_quaternion(), .30).to_matrix().to_4x4() for n, m in self.loose.items()}      # soft fingers, round the chest
+        for s, sx, over, z, tip in (('l', 1, -.014, 1.392, 6), ('r', -1, .018, 1.380, -8)):
+            palm, tips = front(-sx * .088, z), front(-sx * .140, z + .055)
+            up = (tips - palm).normalized()
+            out = (Vector((0, -1, 0)) - up * -up.y).normalized()
+            self.cup(s, chest @ (palm + out * over), r @ -out, r @ up, r @ Vector((sx * .34, -.45, -1)), bent, (0, 0, 0, 0, tip, 0))
+
+    def _hands_on_hips(self, sides='lr'):
+        """Hands on the waist, thumbs behind, elbows out."""
+        if not hasattr(self, 'waist'):
+            co = np.array([v.co for v in self.body.data.vertices])
+            z = self.hip0.z + .115
+            self.waist = Vector((float(co[(abs(co[:, 2] - z) < .012) & (abs(co[:, 1]) < .10) & (abs(co[:, 0]) < .24), 0].max()), -.010, z))
+        hip = self.on_chest('pelvis')
+        r = hip.to_3x3()
+        for s in sides:
+            sx = 1 if s == 'l' else -1
+            at = Vector((sx * (self.waist.x + .004), self.waist.y, self.waist.z))
+            self.cup(s, hip @ at, r @ Vector((-sx, -.10, -.25)), r @ Vector((-sx * .22, -1, -.42)), r @ Vector((sx, .55, .10)), self.loose, (.010, .012, 0, sx * 5, 24, sx * 12))
+
+    def cup(self, s, at, palm, up, pole, table=None, lay=None):
+        """An open hand laid on something: the middle of the palm at `at`, facing `palm`, wrist to knuckles along `up`.
+        lay: what keeps it on the skin instead of in it, off the skin, along the fingers and across them in m, then degrees round
+        the fingers, across them and round the palm. A seventh number points the elbow away from what the hand lies on."""
+        _, ax, kn = self.grip[s]
+        if table is None:
+            for n in self.fist:
+                if n.endswith('_' + s):
+                    self.pb(n).matrix_basis.identity()
+        else:
+            self.fingers(s, table)
+        up = Vector(up).normalized()
+        n = Vector(palm)
+        n = (n - up * n.dot(up)).normalized()
+        if lay:
+            x = n.cross(up)
+            at = Vector(at) - n * lay[0] + up * lay[1] + x * lay[2]
+            r = Matrix.Rotation(rad(lay[5]), 3, n) @ Matrix.Rotation(rad(lay[4]), 3, x) @ Matrix.Rotation(rad(lay[3]), 3, up)
+            pole = Vector(pole) - n * (lay[6] if len(lay) > 6 else 0)
+            n, up = r @ n, r @ up
+        axis = n.cross(up) if s == 'l' else up.cross(n)
+        self.limb(f'upperarm_{s}', f'lowerarm_{s}', Vector(at) - up * .070 - n * .022, pole)
+        ha = self.pb(f'hand_{s}')
+        m = (frame3(axis, up) @ frame3(ax, kn).transposed()).to_4x4()
+        m.translation = ha.head
+        ha.matrix = m
+        update()
+
+    def arm_to(self, s, half, d, e, axis, bell=False):
+        """Like `arm`, but the hand ends `half` beside the middle: the forearm turns in or out as far as that takes."""
+        sx = 1 if s == 'l' else -1
+        e = Vector(e).normalized()
+        for _ in range(3):
+            at = self.arm(s, d, e, axis, bell)
+            e.x += (sx * half - at.x) / (self.pb(f'lowerarm_{s}').bone.length + .08)
+        return self.arm(s, d, e, axis, bell)
+
+    def on_chest(self, bone='spine_03'):
+        """Maps a point of the standing figure to where the posed chest has carried it."""
+        return self.pb(bone).matrix @ self.rig.data.bones[bone].matrix_local.inverted()
+
+    def exercise_mat(self, y0, y1):
+        self.box('Mat', (.72, y1 - y0, MAT), (0, (y0 + y1) / 2, MAT / 2), 'frame', bevel=.004)
+
+    def _floor_body(self, lean, curl=(0, 0, 0), nod=0.0):
+        """On the back. The hips stay where `floor_hip` puts them, `curl` rounds the spine bone by bone, `nod` lowers the chin."""
+        self.reset()
+        self.trunk(self.floor_hip, lean)
+        low, chest, neck, head = self.fit['lie']
+        for n, a in zip(('spine_01', 'spine_02', 'spine_03'), (low + curl[0], curl[1], chest + curl[2])):
+            self.turn(n, X, a)
+        self.turn('neck_01', X, neck + .6 * nod)
+        self.turn('head', X, head + .4 * nod)
+
+    def _lowest(self, *near):
+        """How far the skin around these bones is above the mat."""
+        co = positions(self.body)
+        return min(float(co[np.linalg.norm(co - np.array((self.pb(n).head + self.pb(n).tail) / 2), axis=1) < d, 2].min()) for n, d in near) - MAT
+
+    def _lie_down(self):
+        """Find the lean at which hips and shoulder blades touch the mat together, and the nod that rests the head on it."""
+        self.floor_hip = Vector((0, 0, .1))
+        lo, hi = -100.0, -84.0
+        for _ in range(12):
+            self.flat = (lo + hi) / 2
+            self._floor_body(self.flat)
+            lo, hi = (lo, self.flat) if self._lowest(('spine_03', .17)) > self._lowest(('pelvis', .20)) else (self.flat, hi)
+        self.floor_hip.z += .001 - self._lowest(('pelvis', .20))
+        self.nod = self._rest_head(self.flat)
+
+    def _rest_head(self, lean, curl=(0, 0, 0), gap=.001):
+        lo, hi = -25.0, 70.0
+        for _ in range(11):
+            mid = (lo + hi) / 2
+            self._floor_body(lean, curl, mid)
+            lo, hi = (lo, mid) if self._lowest(('head', .16)) > gap else (mid, hi)
+        return mid
+
+    def _feet_flat(self, half, y, knees=0.0, toe=6):
+        z = self.rig.data.bones['foot_l'].head_local.z + MAT
+        for s, sx in (('l', 1), ('r', -1)):
+            self.leg(s, Vector((sx * half, y, z)), Vector((sx * knees, -.4, 1)), 0, toe)
+
+    def _rolled(self, tip):
+        """Where the ankle of a foot is that has rolled onto its ball (tip > 0) or back onto its heel, seen from where it stood flat."""
+        if tip >= 0:
+            return self.over_ball(tip) - self.over_ball(0)
+        rest = Vector((0, -.055, self.rig.data.bones['foot_l'].head_local.z))
+        return Matrix.Rotation(rad(tip), 3, 'X') @ rest - rest
