@@ -109,7 +109,7 @@ async function setPerson(name) {
   for (const img of $('strip').querySelectorAll('img[src]')) img.src = picture(img.dataset.id);
   if (!player) return;
   showSnippet();
-  try { await player.setPerson(name); player.draw(); $('hint').textContent = 'Drag to turn'; } catch (error) { console.error(error); $('hint').textContent = 'The other figure could not be loaded'; if (before !== name && person === name) setPerson(before); }
+  try { await player.setPerson(name); player.draw(); $('hint').textContent = 'Drag to turn'; } catch (error) { console.error(error); if (before !== name && person === name) await setPerson(before); $('hint').textContent = 'The other figure could not be loaded'; }
 }
 
 /** The code to copy shows what is on the stage. */
