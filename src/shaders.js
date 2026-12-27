@@ -42,12 +42,27 @@ void living(uvec4 j, vec4 w, float pull, float edge, inout vec3 p, inout vec3 n)
 }`;
 
 // The outline is the same surface a little larger, seen from inside. It sits slightly deeper than it looks, so a fold
-// of the body cannot poke through the skin in front of it.
-const PLACE = `
+// of the body cannot poke through the skin in front of it. `depth` in metres.
+const place = (depth) => `
   gl_Position = uView*vec4(p, 1.);
-  if(uHull > 0.){ vec4 deep = uView*vec4(p + uForward*.012, 1.); gl_Position.z = deep.z/deep.w*gl_Position.w; }`;
+  if(uHull > 0.){ vec4 deep = uView*vec4(p + uForward*(${depth}), 1.); gl_Position.z = deep.z/deep.w*gl_Position.w; }`;
 
-export const BODY_VERTEX = HEAD + SKIN + LIVING + `
+// On the trunk it sits much deeper, most of all at the front of the flanks: seen along the skin, the step of a muscle let a
+// short piece of the outline through, which looked like a crack beside the abs. Hands lie close to other things and keep
+// a thin gap, and so does the equipment. `rest` is the point of the skin before the figure moves.
+const OUTLINE_DEPTH = `
+float outlineDepth(vec3 rest, uvec4 joint, vec4 weight){
+  float trunk = 0., hand = 0.;
+  for(int i = 0; i < 4; i++){
+    uint j = joint[i];
+    if((j >= 1u && j <= 7u) || j == 26u) trunk += weight[i];
+    if((j >= 10u && j <= 25u) || (j >= 29u && j <= 44u)) hand += weight[i];
+  }
+  float flank = smoothstep(.10, .13, abs(rest.x))*(1.-smoothstep(-.02, .01, rest.y))*smoothstep(1.14, 1.19, rest.z)*(1.-smoothstep(1.26, 1.31, rest.z));
+  return .025 + trunk*(.025+.045*flank) - .013*hand;
+}`;
+
+export const BODY_VERTEX = HEAD + SKIN + LIVING + OUTLINE_DEPTH + `
 layout(location=0) in vec3 aPosition; layout(location=1) in vec3 aNormal; layout(location=2) in uvec4 aJoint; layout(location=3) in vec4 aWeight;
 layout(location=4) in uint aMuscle; layout(location=5) in float aEdge;
 uniform mat4 uView; uniform uint uWorking, uHelping; uniform float uMirrored, uHull; uniform vec3 uForward;
@@ -59,7 +74,7 @@ void main(){
   skin(aJoint, aWeight, p, n);
   if(uMirrored > .5) p.z = -p.z;
   vPosition = p; vNormal = normalize(n); p += vNormal*uHull;
-  vMuscle = vec2(works ? aEdge : -.6, helps ? aEdge : -.6);` + PLACE + `
+  vMuscle = vec2(works ? aEdge : -.6, helps ? aEdge : -.6);` + place('outlineDepth(aPosition*2., aJoint, aWeight)') + `
 }`;
 
 // Equipment hangs on one joint (or on none: -1). Shoes know their joint per vertex (-2); 128 is added for the sole.
@@ -72,7 +87,7 @@ void main(){
   if(j == -2){ j = int(aJoint&127u); vSole = aJoint > 127u ? 1. : 0.; }
   if(j >= 0) rigid(j, p, n);
   if(uMirrored > .5) p.z = -p.z;
-  vPosition = p; vNormal = n; p += normalize(n)*uHull;` + PLACE + `
+  vPosition = p; vNormal = n; p += normalize(n)*uHull;` + place('.012') + `
 }`;
 
 export const SCREEN_VERTEX = HEAD + `
