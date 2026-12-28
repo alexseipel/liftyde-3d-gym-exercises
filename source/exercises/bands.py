@@ -57,8 +57,9 @@ class Bands:
             self.handle(s)
             self.bands[s] = self._band('Band ' + s)
 
-    def _pull_band(self, s, at, axis, anchor):
-        m = across(axis, Vector(anchor) - at).to_4x4()
+    def _pull_band(self, s, at, axis, anchor, beside=Vector()):
+        """`beside`: how far the forearm pushes the end of the handle out of the straight line."""
+        m = across(axis, (Vector(anchor) - at).normalized() * .15 + beside).to_4x4()
         m.translation = at
         self.moving['grip_' + s].matrix_world = m
         self.stretch(self.bands[s], at + m.to_3x3() @ Z * .150, anchor)
@@ -86,7 +87,7 @@ class Bands:
     # --- fly -------------------------------------------------------------------------------------------
 
     def build_bandfly(self):
-        self.ties = {s: self._post(sx * .98, .92, 1.34) for s, sx in (('l', 1), ('r', -1))}
+        self.ties = {s: self._post(sx * 1.15, .65, 1.34) for s, sx in (('l', 1), ('r', -1))}
         self._band_grips()
         self.pose_bandfly(0)
 
@@ -95,12 +96,12 @@ class Bands:
         self.turn('head', X, -5)
         self.shrug(back=9 - 14 * p, lean=7)
         for s, sx in (('l', 1), ('r', -1)):
-            open_, bend = rad(88 - 90 * p), rad(24)                 # the elbow keeps its angle, only the shoulder moves
+            open_, bend = rad(88 - 87 * p), rad(24)                 # the elbow keeps its angle, only the shoulder moves
             flat = lambda a, z: Vector((sx * math.sin(a), -math.cos(a), z)).normalized()
             d, e = flat(open_, -.20 + .03 * p), flat(open_ - bend, -.10 + .06 * p)
             axis = Vector((0, -.25 * (1 - p), 1))
             at = self.arm(s, d, e, axis, False)
-            self._pull_band(s, at, (axis - e * axis.dot(e)).normalized(), self.ties[s])
+            self._pull_band(s, at, (axis - e * axis.dot(e)).normalized(), self.ties[s], X * (sx * .040 * p))
 
     # --- lateral raise ---------------------------------------------------------------------------------
 
@@ -260,7 +261,7 @@ class Bands:
         z = self.BAR_HIGH
         b = self.rig.data.bones
         hip = self.head('thigh_l')
-        a = rad(62)
+        a = rad(67)
         knee = hip + Vector((.0, -math.sin(a), -math.cos(a))) * b['thigh_l'].length
         low = rad(24)
         ankle = knee + Vector((0, math.sin(low), -math.cos(low))) * b['calf_l'].length * .999
@@ -269,11 +270,11 @@ class Bands:
             pole = Vector((sx * (.80 - .15 * p), -.30 + .30 * p, -.55 - .35 * p))
             self.hold(s, Vector((sx * self.PULL_GRIP, 0, z)), X * -sx, Vector((-sx * .02, -.06, 1)), pole, .8)
         knee = self.head('calf_l')
-        shin = (self.pb('calf_l').tail - knee).normalized()
-        under = knee + shin * .085 + Vector((0, .055, -.030))       # in the hollow between thigh and calf
-        for n, dx in (('in', -.094), ('out', .094)):
+        shin, up = ((self.pb(n).tail - self.pb(n).head).normalized() for n in ('calf_l', 'thigh_l'))
+        under = knee + (shin - up).normalized() * .118              # in the hollow between thigh and calf
+        for n, dx in (('in', -.110), ('out', .110)):
             self.stretch(self.loop[n], under + X * dx, Vector((.085 + math.copysign(.026, dx), 0, z - .018)))
-        self.stretch(self.loop['under'], under - X * .094, under + X * .094)
+        self.stretch(self.loop['under'], under - X * .110, under + X * .110)
 
     # --- biceps curl -----------------------------------------------------------------------------------
 

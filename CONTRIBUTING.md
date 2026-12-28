@@ -36,7 +36,13 @@ npm start                          # the demo on http://localhost:8080
    ```
 
    Then reload http://localhost:8080/#barbell-squat.
-4. If you changed something that other exercises use as well, find out which ones are different now, and build and look at those too:
+4. Let the computer look for equipment that passes through equipment and for cables that pass through the body (needs `pip install scipy numba`):
+
+   ```sh
+   .venv/bin/python source/collisions.py barbell-squat
+   ```
+
+5. If you changed something that other exercises use as well, find out which ones are different now, and build and look at those too:
 
    ```sh
    .venv/bin/python source/build.py --all --check
@@ -60,7 +66,7 @@ npm start                          # the demo on http://localhost:8080
 
 - **A source.** Build it from at least one published guide or study and link it.
 - **Your own work.** Do not trace videos, and do not bring in motion capture or models from elsewhere, not even free ones. That way the licence stays simple for everybody. AI may help, as it did here, as long as you have checked the result yourself.
-- **Contact.** Feet stay on the floor, hands on the bar, and nothing goes through the body.
+- **Contact.** Feet stay on the floor, hands on the bar, and nothing goes through the body or through a machine.
 - **A calm rhythm.** Nothing bounces, and the end of a repetition runs into the next one without a jump.
 - **One exercise as people do it.** Common form, no extreme depth or load.
 

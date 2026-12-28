@@ -131,7 +131,7 @@ class Dumbbells:
             self.dumbbell(s)
         self._incline_bench()
 
-    def _incline_bench(self):
+    def _incline_bench(self, long=.84):
         self.seat = .56
         self._incline_body()
         co = positions(self.body)
@@ -143,14 +143,14 @@ class Dumbbells:
         hip = Vector((0, 0, self.seat))
         along = hip.dot(u)
         thick = .075
-        self.box('Back pad', (.29, .84, thick), top - n * thick / 2 + u * (along + .43), 'pad', self.BENCH, bevel=.026)
+        self.box('Back pad', (.29, long, thick), top - n * thick / 2 + u * (along + .01 + long / 2), 'pad', self.BENCH, bevel=.026)
         butt = (abs(co[:, 0]) < .2) & (abs(co[:, 1]) < .12)
         sz = float(co[butt, 2].min()) + .012
         self.seat_top = sz
         self.box('Seat pad', (.29, .33, .075), (0, -.17, sz - .035), 'pad', -6, bevel=.026)
         spine = top - n * (thick + .03)
-        a, b = spine + u * (along + .08), spine + u * (along + .74)
-        self.box('Back rail', (.06, .70, .05), (a + b) / 2, 'frame', self.BENCH, bevel=.008)
+        a, b = spine + u * (along + .08), spine + u * (along + long - .10)
+        self.box('Back rail', (.06, long - .14, .05), (a + b) / 2, 'frame', self.BENCH, bevel=.008)
         fy = (-.24, .72)
         self.box('Foot front', (.40, .07, .05), (0, fy[0], .025), 'frame', bevel=.01)
         self.box('Foot rear', (.58, .07, .05), (0, fy[1], .025), 'frame', bevel=.01)

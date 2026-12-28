@@ -307,8 +307,8 @@ class Machines:
         z = float(co[(abs(co[:, 1] - y) < .03) & (abs(abs(co[:, 0]) - .12) < .06), 2].max()) + .050
         self.rod('Thigh roller', (-.215, y, z), (.215, y, z), .055, 'pad', bevel=.018)
         for sx in (-1, 1):
-            self.rod(f'Thigh axle {sx}', (sx * .20, y, z), (sx * .235, y, z), .012, 'steel')
-            self.box(f'Thigh arm {sx}', (.028, .045, z - self.seat_top + .16), (sx * .235, y, (z + self.seat_top) / 2 - .06), 'frame', bevel=.008)
+            self.rod(f'Thigh axle {sx}', (sx * .20, y, z), (sx * .222, y, z), .012, 'steel')
+            self.box(f'Thigh arm {sx}', (.020, .045, z - self.seat_top + .16), (sx * .222, y, (z + self.seat_top) / 2 - .06), 'frame', bevel=.008)
 
     def pose_legcurl(self, p):
         self._knee_body(72)
@@ -406,7 +406,7 @@ class Machines:
             x = sx * (edge + side * .045)
             self.box('Arm ' + s, (.045, at - .06, .045), (0, -(at - .06) / 2, low), 'frame', parent=root, bevel=.008)
             self.box('Arm out ' + s, (abs(x) + .045, .045, .045), (x / 2, -at + .06, low), 'frame', parent=root, bevel=.008)
-            self.box('Pad post ' + s, (.034, .045, .02 + hip.z - low), (x + sx * side * .030, -at + .06, (hip.z + low) / 2), 'frame', parent=root, bevel=.008)
+            self.box('Pad post ' + s, (.034, .045, .02 + hip.z - low), (x + sx * side * .020, -at + .06, (hip.z + low) / 2), 'frame', parent=root, bevel=.008)
             self.box('Knee pad ' + s, (.050, .175, .165), (x - sx * side * .020, -at + .010, hip.z + .015), 'pad', parent=root, bevel=.020)
             foot = -b['thigh_l'].length - .16 * b['calf_l'].length
             self.rod('Foot bar ' + s, (0, -at + .08, low), (0, foot + .13, sole + .02), .016, 'steel', root)
@@ -457,6 +457,12 @@ class Machines:
         self.trunk((0, 0, .50), lean)
         self.turn('head', X, -lean)
         self.feet((.27, -.30), 22, .3)
+
+    def _plate(self, name, y, z, front=1):
+        """A plate across the uprights of the tower at y, in front of its weights: here a beam can end."""
+        self.box(name, (.42, .022, .09), (0, y + front * .058, z), 'frame', bevel=.006)
+        for sx in (-1, 1):
+            self.box(f'{name} ear {sx}', (.060, .075, .09), (sx * .185, y + front * .030, z), 'frame', bevel=.006)
 
     def chest_pad(self, z, high, y_post):
         co = self.torso()
@@ -562,7 +568,7 @@ class Machines:
 
     def pose_machinefly(self, p):
         self._fly_body()
-        self._fly_arms(90 - 93 * p, 22)
+        self._fly_arms(90 - 88 * p, 22)                             # the fists meet, the levers do not
         self.lift('m', .40 * p)
 
     # --- reverse fly -----------------------------------------------------------------------------------
@@ -574,12 +580,15 @@ class Machines:
         sh = self.head('upperarm_l')
         high = self.head('head').z + .34
         self.seat_pad(-.20, .16, .32)
-        self.tower('m', 0, -.62, 0, high + .10)
-        self.chest_pad(self.seat + .46 if hasattr(self, 'seat') else .96, .44, -.60)
+        back = sh.y - self.fly_r - .19                              # the grips swing past in front of the weights
+        self.tower('m', 0, back, 0, high + .10)
+        z = self.seat + .46 if hasattr(self, 'seat') else .96
+        self.chest_pad(z, .44, back + .055)
+        self._plate('Chest plate', back, z)
         self._fly_levers(high)
-        self.box('Beam', (.07, .62 + sh.y + .04, .07), (0, (sh.y - .62) / 2, high + .10), 'frame', bevel=.01)
+        self.box('Beam', (.07, sh.y - back + .04, .07), (0, (sh.y + back) / 2, high + .10), 'frame', bevel=.01)
         self.box('Beam cross', (2 * sh.x + .10, .07, .06), (0, sh.y, high + .085), 'frame', bevel=.01)
-        self.base(-.62, .20, (.16, .46))
+        self.base(back, .20, (.16, .46))
 
     def pose_reardelt(self, p):
         self._facing_pad()
@@ -683,7 +692,8 @@ class Machines:
         b = Vector((0, sh.y - .070, low + .005))
         self.swing_arms(a, b, self.MROW_X, self.MROW_SIDE, pz=self.MROW_HIGH, upright=True)
         self.tower('m', 0, -.86, 0, self.MROW_HIGH + .02)
-        self.chest_pad(.98, .40, -.84)
+        self.chest_pad(.98, .40, -.805)
+        self._plate('Chest plate', -.86, .98)
         q = self.pivot
         for sx in (-1, 1):
             self.box(f'Arm post {sx}', (.055, abs(q.y + .86) + .07, .07), (sx * (self.MROW_SIDE - .055), (q.y - .86) / 2, q.z), 'frame', bevel=.01)
@@ -711,7 +721,8 @@ class Machines:
         sh, reach = self.head('upperarm_l'), self.reach('l', .985)
         self._low_levers(Vector((0, sh.y - .016 - math.sqrt(reach ** 2 - .20 ** 2 - (self.ROW_X - sh.x) ** 2), sh.z - .20)), Vector((0, sh.y - .060, sh.z - .205)))
         self.tower('m', 0, -.78, 0, 1.34)
-        self.chest_pad(.98, .40, -.76)
+        self.chest_pad(.98, .40, -.725)
+        self._plate('Chest plate', -.78, .98)
         self.base(-.78, .20, (.17, .92), (-.60, .92))
 
     def pose_chestrow(self, p):
@@ -919,7 +930,7 @@ class Machines:
     # --- hip adduction ---------------------------------------------------------------------------------
 
     def build_adduction(self):
-        self.SPREAD = (40, 8)
+        self.SPREAD = (40, 9)
         self._spread_machine(-1)
 
     def pose_adduction(self, p):
@@ -1031,11 +1042,12 @@ class Machines:
         self.DECK_Y = -.020
         y = -.66
         self.tower('m', 0, y, 0, 1.62)
-        self.rod('Slide post', (0, y + .12, .03), (0, y + .12, 1.30), .030, 'steel')
-        self.box('Slide head', (.09, .20, .06), (0, y + .08, 1.30), 'frame', bevel=.01)
-        self.box('Slide foot', (.10, .22, .05), (0, y + .09, .025), 'frame', bevel=.01)
+        slide = y + .155                                            # clear of the pin that rises behind it
+        self.rod('Slide post', (0, slide, .03), (0, slide, 1.30), .030, 'steel')
+        self.box('Slide head', (.09, .24, .06), (0, y + .10, 1.30), 'frame', bevel=.01)
+        self.box('Slide foot', (.10, .26, .05), (0, y + .11, .025), 'frame', bevel=.01)
         deck = self.empty('deck')
-        arm = y + .12 - self.DECK_Y
+        arm = slide - self.DECK_Y
         self.box('Knee pad', (.40, .38, .075), (0, .12, -.0375), 'pad', parent=deck, bevel=.026)
         self.box('Deck', (.34, .28, .05), (0, .12, -.10), 'frame', parent=deck, bevel=.01)
         self.box('Deck arm', (.07, .10 - arm, .06), (0, (arm + .10) / 2, -.13), 'frame', parent=deck, bevel=.01)
@@ -1373,15 +1385,17 @@ class Machines:
         self.swing_arms(a, b, self.HIGH_X, self.HIGH_SIDE, pz=sh.z + .34)
         q = self.pivot
         self.tower('m', 0, -1.02, 0, q.z + .05)
-        self.chest_pad(.93, .32, -1.00)
+        self.chest_pad(.93, .32, -.965)
+        self._plate('Chest plate', -1.02, .93)
         co, knee = self.torso(), self.head('calf_l')
         y = knee.y + .150
         tz = float(co[(abs(co[:, 1] - y) < .04) & (abs(abs(co[:, 0]) - .20) < .08), 2].max())
         self.rod('Thigh pad', (-.29, y, tz + .054), (.29, y, tz + .054), .055, 'pad', bevel=.02)
-        self.box('Thigh pad arm', (.05, y + 1.00, .05), (0, (y - 1.00) / 2, tz + .054), 'frame', bevel=.008)
+        self.box('Thigh pad post', (.05, .05, tz), (0, y, tz / 2 + .03), 'frame', bevel=.008)
+        out = self.HIGH_SIDE + .075                                 # outside the levers, so that the grips pass between
         for sx in (-1, 1):
-            self.box(f'Arm post {sx}', (.055, q.y + 1.02 + .07, .07), (sx * (self.HIGH_SIDE - .055), (q.y - 1.02) / 2, q.z), 'frame', bevel=.01)
-        self.box('Arm cross', (2 * self.HIGH_SIDE - .05, .07, .07), (0, -1.02, q.z + .035), 'frame', bevel=.01)
+            self.box(f'Arm post {sx}', (.055, q.y + 1.02 + .07, .07), (sx * out, (q.y - 1.02) / 2, q.z), 'frame', bevel=.01)
+        self.box('Arm cross', (2 * out + .055, .07, .07), (0, -1.02, q.z + .035), 'frame', bevel=.01)
         self.base(-1.02, .20, (.17, .56), (-1.02, .56))
 
     def pose_highrow(self, p):
@@ -1478,7 +1492,8 @@ class Machines:
         self.box('Back pad', (.30, .075, .26), (0, back + .034, .74), 'pad', bevel=.026)      # it only holds the low back
         self.seat_pad(-.32, .12)
         self.tower('m', 0, .56, 180, 1.45)
-        self.box('Pad arm', (.06, .56 - back - .06, .06), (0, (back + .06 + .56) / 2, .74), 'frame', bevel=.008)
+        self.box('Pad arm', (.06, .505 - back - .06, .06), (0, (back + .06 + .505) / 2, .74), 'frame', bevel=.008)
+        self._plate('Pad plate', .56, .74, -1)
         shin = self.head('foot_l').lerp(self.head('calf_l'), .30)
         self.rod('Shin roller', (-.27, shin.y - .100, shin.z), (.27, shin.y - .100, shin.z), .050, 'pad', bevel=.018)
         self.box('Roller post', (.05, .05, shin.z), (0, shin.y - .100, shin.z / 2), 'frame', bevel=.008)
@@ -2056,7 +2071,8 @@ class Machines:
         self.box('Thigh arm', (.06, y - front - .02, .06), (k.x, (y + front) / 2 - .02, z), 'frame', bevel=.008)
         self.tower('m', 0, front - .05, 0, 1.62)
         self.box('Hub beam', (.040, k.y - front + .03, .060), (x + .075 + k.x, (k.y + front) / 2, k.z), 'frame', bevel=.01)
-        self.box('Hub cross', (x + .10 + k.x, .060, .060), ((x + .095 + k.x) / 2, front - .02, k.z), 'frame', bevel=.01)
+        a, b = .165, x + .095 + k.x                                 # from the upright outward, clear of the pin
+        self.box('Hub cross', (b - a, .060, .060), ((a + b) / 2, front - .02, k.z), 'frame', bevel=.01)
         self.curl_hold = Vector((.215, -.43, 1.17))
         for sx in (-1, 1):
             self.rod(f'Hold arm {sx}', (sx * .185, front - .02, 1.12), (sx * .185, self.curl_hold.y, self.curl_hold.z), .0130, 'steel', seg=14)
@@ -2098,17 +2114,18 @@ class Machines:
         down, x = b['thigh_l'].length + b['calf_l'].length - .075, .285
         near = (abs(co[:, 2] - (h - down)) < .035) & (co[:, 1] > -.12)
         off = float(co[near, 1].max()) + .046
-        root = self.empty('lever')
+        root, foot = self.empty('lever'), y0 - .06
         self.rod('Roller', (-.20, off, -down), (.20, off, -down), .050, 'pad', root, bevel=.016)
         self.rod('Roller axle', (-x, off, -down), (x, off, -down), .013, 'steel', root)
         for sx in (-1, 1):
             self.rod(f'Hub {sx}', (sx * (x - .035), 0, 0), (sx * (x + .035), 0, 0), .044, 'steel', root, bevel=.006)
             self.rod(f'Hub cap {sx}', (sx * (x + .030), 0, 0), (sx * (x + .044), 0, 0), .026, 'accent', root, bevel=.004)
             self._beam(f'Lever {sx}', (sx * x, 0, 0), (sx * x, off, -down - .02), .035, .050, 'frame', root)
-            self.box(f'Post {sx}', (.055, .075, h + .02), (sx * .222, .010, (h + .02) / 2), 'frame', bevel=.010)
+            # the post leans forward: straight down it would stand in the way of the roller
+            self._beam(f'Post {sx}', (sx * .230, .010, h + .03), (sx * .230, foot, .04), .055, .075)
             self.box(f'Front post {sx}', (.055, .070, top - .11), (sx * .185, y0 + .09, (top - .11) / 2), 'frame', bevel=.010)
-            self._beam(f'Bench beam {sx}', (sx * .222, .010, top - .15), (sx * .185, y0 + .09, top - .15), .035, .05)
-            self.box(f'Floor side {sx}', (.06, .36 - y0, .05), (sx * .222, (y0 + .32) / 2, .025), 'frame', bevel=.01)
+            self._beam(f'Bench beam {sx}', (sx * .207, .010 + (foot - .010) * (h - top + .18) / (h - .01), top - .15), (sx * .207, y0 + .09, top - .15), .035, .05)
+            self.box(f'Floor side {sx}', (.06, .36 - y0, .05), (sx * .230, (y0 + .32) / 2, .025), 'frame', bevel=.01)
         self.box('Floor front', (.56, .07, .05), (0, y0 + .05, .025), 'frame', bevel=.01)
         self.discs(root, x + .045, off * .62, -down * .62, .150)
         self.side_grips(sh.y + .06, top - .40, .290)

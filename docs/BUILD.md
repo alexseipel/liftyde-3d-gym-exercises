@@ -113,6 +113,17 @@ Most movements go back the way they came. Where they do not, as in walking or a 
 
 A weight that is thrown cannot be posed by eye. `momentum.py` works the kettlebell swing out from gravity, the weight of every part of the body and what the joints may push. It looks for the movement that obeys those rules best and writes it to `momentum.json`, which `pose_kbswing` reads. Run `python source/momentum.py` after you have changed a rule there (needs `pip install scipy`).
 
+### Machines that pass through themselves
+
+`source/collisions.py` reads the finished files and measures every moving piece of equipment against every other at 192 moments of a repetition, and the cables against the body as well. It knows a hub or a stack on its rods, because those stay in one place for the whole repetition. Everything else that overlaps is a fault:
+
+```
+$ python source/collisions.py machine-reverse-fly
+machine-reverse-fly: frame 5x7x162 in rubber 4x4x17 (moves): 18 mm at 0.82, 25 % of the time, at -0.20 -0.65 0.98
+```
+
+Here the grip of the reverse fly went through the upright of its own tower. The script needs `pip install scipy numba` and takes about six minutes for all exercises on four cores. It does not look at hands and pads, and it does not say whether a movement looks right.
+
 ### What to watch for
 
 - Work from the lengths of the limbs and from the skin, not from fixed coordinates. Where a bar touches the chest, for example, `build_bench` asks the skin.

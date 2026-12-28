@@ -1290,7 +1290,7 @@ class Barbell:
     def build_behindneck(self):
         self.BENCH = 86
         self.barbell(big=.180, small=0)
-        self._incline_bench()
+        self._incline_bench(.64)                                    # it ends below the bar
         self._neck_body(0)
         co, head = self.torso(), self.head('head')
         z = head.z + .055                                           # level with the ears

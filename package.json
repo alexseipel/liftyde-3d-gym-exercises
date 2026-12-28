@@ -1,6 +1,6 @@
 {
   "name": "liftyde-3d-gym-exercises",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "private": true,
   "description": "292 gym exercises performed by a 3D figure, drawn in plain WebGL2",
   "type": "module",

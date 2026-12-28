@@ -259,8 +259,9 @@ class Cables:
             self.rod(f'Strap {s}{sx}', (sx * .066, 0, .010), (sx * .010, 0, .150), .0060, 'cable', root, seg=10)
         self.rod('Eye ' + s, (0, 0, .138), (0, 0, .165), .013, 'steel', root, seg=14, bevel=.004)
 
-    def pull_handle(self, k, s, at, axis):
-        m = across(axis, self.columns[k][0] - at).to_4x4()
+    def pull_handle(self, k, s, at, axis, beside=Vector()):
+        """Column k pulls at the handle in hand s. `beside`: how far the forearm pushes the clip out of the straight line."""
+        m = across(axis, (self.columns[k][0] - at).normalized() * .16 + beside).to_4x4()
         m.translation = at
         self.moving['grip_' + s].matrix_world = m
         self.tow(k, at + m.to_3x3() @ Z * .16)
@@ -287,12 +288,12 @@ class Cables:
         self.turn('head', X, -6)
         self.shrug(back=9 - 14 * p, lean=9)
         for s, sx in (('l', 1), ('r', -1)):
-            open_, bend = rad(97 - 100 * p), rad(24)                # the elbow keeps its angle, only the shoulder moves
+            open_, bend = rad(97 - 96 * p), rad(24)                 # the elbow keeps its angle, only the shoulder moves
             flat = lambda a, z: Vector((sx * math.sin(a), -math.cos(a), z)).normalized()
             d, e = flat(open_, -.20 + .03 * p), flat(open_ - bend, -.10 + .06 * p)
             axis = Vector((0, -.25 * (1 - p), 1))
             at = self.arm(s, d, e, axis, False)
-            self.pull_handle(s, s, at, (axis - e * axis.dot(e)).normalized())
+            self.pull_handle(s, s, at, (axis - e * axis.dot(e)).normalized(), X * (sx * .040 * p))
 
     # --- face pull ----------------------------------------------------------------------------------
 
@@ -434,7 +435,7 @@ class Cables:
             e = low.lerp(d * math.cos(rad(14)) + fwd * math.sin(rad(14)), soft(p * 1.7)).normalized()
             axis = Vector((-sx * .55 * (1 - p) ** 2, -1, 0))
             at = self.arm(s, d, e, axis, False)
-            self.pull_handle(other, s, at + Y * (.012 * sx), (axis - e * axis.dot(e)).normalized())
+            self.pull_handle(other, s, at + Y * (.016 * sx), (axis - e * axis.dot(e)).normalized())
 
     # --- straight-arm pulldown -------------------------------------------------------------------------
 
@@ -521,11 +522,11 @@ class Cables:
         r = head.to_3x3()
         hands = {}
         for s, sx in (('l', 1), ('r', -1)):
-            at = head @ Vector((sx * .140, -.080, 1.715))
+            at = head @ Vector((sx * .150, -.080, 1.715))
             axis = r @ Vector((0, 1, -.25))
             self.hold(s, at, axis, r @ Vector((0, .1, 1)), r @ Vector((sx * .30, -1, -.55)), .55)
             hands[s] = (at, -axis)
-        self.pull_rope('m', hands, .30)
+        self.pull_rope('m', hands, .46)                              # long enough to pass the head on both sides
 
     # --- used by several of the following --------------------------------------------------------------
 
@@ -561,7 +562,7 @@ class Cables:
             axis = Vector(first).lerp(Vector(last), p)
             axis.x *= sx
             axis = (axis - e * axis.dot(e)).normalized()
-            self.pull_handle(s, s, self.arm(s, turn(0), e, axis, False), axis)
+            self.pull_handle(s, s, self.arm(s, turn(0), e, axis, False), axis, X * (sx * .040 * p))
 
     def _side_column(self, side):
         """The weight stack stands beside the body, with a bar to hold on to."""
@@ -844,7 +845,8 @@ class Cables:
         for s, sx in (('l', 1), ('r', -1)):
             open_, bend = 2 + 84 * p, 17
             flat = lambda a, z: Vector((sx * math.sin(rad(a)), -math.cos(rad(a)), z)).normalized()
-            at = self.arm(s, flat(open_, -.07), flat(open_ - bend, .02), Z, False)
+            over = -.04 * sx * (1 - p)                              # one hand starts above the other, so the clips pass
+            at = self.arm(s, flat(open_, -.07 + over), flat(open_ - bend, .02 + over), Z, False)
             self.pull_handle('r' if s == 'l' else 'l', s, at, Z)
 
     # --- y raise ---------------------------------------------------------------------------------------
@@ -889,8 +891,8 @@ class Cables:
     # --- chest press -----------------------------------------------------------------------------------
 
     def build_cablepress(self):
-        for k, x in (('l', .86), ('r', -.86)):
-            self.column(k, x, 1.02, 180, 1.42)
+        for k, x in (('l', 1.12), ('r', -1.12)):                    # wide enough that the cables pass outside the arms
+            self.column(k, x, .76, 180, 1.42)
         for s in 'lr':
             self.handle(s)
         self.pose_cablepress(0)
@@ -905,7 +907,7 @@ class Cables:
             axis = Vector((-sx, 0, 0))
             at = self.arm(s, d, e, axis, False)
             e.normalize()
-            self.pull_handle(s, s, at, (axis - e * axis.dot(e)).normalized())
+            self.pull_handle(s, s, at, (axis - e * axis.dot(e)).normalized(), Z * -.090)  # the clip hangs below the forearm
 
     # --- incline fly -----------------------------------------------------------------------------------
 
@@ -1086,7 +1088,7 @@ class Cables:
         e = Matrix.Rotation(-fold, 3, 'X') @ Vector((0, d.y, d.z)).normalized()
         side = self._index_side(e)
         at = self.arm('l', d, Vector((.14, e.y, e.z)), side, False)
-        self.pull_handle('m', 'l', at, side)
+        self.pull_handle('m', 'l', at, side, X * .050)
 
     # --- glute kickback --------------------------------------------------------------------------------
 
@@ -1130,7 +1132,7 @@ class Cables:
         self.pose_cableabduct(0)
 
     def pose_cableabduct(self, p):
-        self._side_leg(1 + 32 * p, 9 - 5 * p, -1)
+        self._side_leg(1 + 32 * p, 12 - 2 * p, -1)                   # far enough ahead that the cable passes the other shin
 
     # --- hip adduction ---------------------------------------------------------------------------------
 
